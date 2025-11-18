@@ -54,17 +54,18 @@ public class GameService {
      * A legal move is any EMPTY cell on the 3x3 grid.
      */
     private List<Move> getLegalMoves(Player currentPlayer, Board board) {
-        Cell[][] grid = board.getBoard();
+        List<Cell> grid = board.getBoard();
         List<Move> moves = new ArrayList<>();
 
-        for (int r = 0; r < grid.length; r++) {
-            for (int c = 0; c < grid[r].length; c++) {
-                if (grid[r][c].getValue() == Mark.EMPTY) {
-                    moves.add(new Move(r, c, currentPlayer));
-                }
+        for (int i = 0; i < grid.size(); i++) {
+            Cell cell = grid.get(i);
+            if (cell.getValue() == Mark.EMPTY) {
+                // Convert linear index to row/col
+                int row = cell.getRow();
+                int col = cell.getCol();
+                moves.add(new Move(col, row, currentPlayer));
             }
         }
-
         return moves;
     }
 }

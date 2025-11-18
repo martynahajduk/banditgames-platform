@@ -4,12 +4,12 @@ import jakarta.persistence.*;
 import java.util.UUID;
 
 @Entity
-@Table(name = "internal_game")
+@Table(name = "games", schema = "TicTakToe")
 public class Game {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;  // Changed from GameId to UUID
+    private UUID id;
 
     @Embedded
     private Board board;
@@ -20,17 +20,15 @@ public class Game {
     @Enumerated(EnumType.STRING)
     private GameStatus status;
 
-    @Embedded
+    @Transient
     private Outcome outcome;
 
+    @Transient
     private int moveNumber;
 
-    // Required no-arg constructor for JPA
-    protected Game() {
-    }
+    protected Game() {}
 
-    public Game(UUID id, Board board, Player currentPlayer, GameStatus status, Outcome outcome, int moveNumber) {
-        this.id = id;
+    public Game(Board board, Player currentPlayer, GameStatus status, Outcome outcome, int moveNumber) {
         this.board = board;
         this.currentPlayer = currentPlayer;
         this.status = status;
@@ -38,7 +36,6 @@ public class Game {
         this.moveNumber = moveNumber;
     }
 
-    // Getters
     public UUID getId() {
         return id;
     }
