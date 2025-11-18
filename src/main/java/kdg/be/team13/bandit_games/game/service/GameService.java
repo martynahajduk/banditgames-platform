@@ -42,12 +42,12 @@ public class GameService {
         GameState updatedState = gameEngine
                 .applyMove(GameState.from(game, legalMoves), MoveDTO.from(col, row));
 
-        updateGameState(updatedState);
+        System.out.println(updatedState + "idk");
     }
 
-    private void updateGameState(Game game, GameState gameState) {
-
-    }
+//    private void updateGameState(Game game, GameState gameState) {
+//
+//    }
 
     /**
      * Computes all legal moves for the given player on the given board.
