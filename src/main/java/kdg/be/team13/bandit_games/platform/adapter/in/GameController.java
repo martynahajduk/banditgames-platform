@@ -1,21 +1,25 @@
 package kdg.be.team13.bandit_games.platform.adapter.in;
 
+import kdg.be.team13.bandit_games.platform.adapter.in.requests.AddAchievementRequest;
 import kdg.be.team13.bandit_games.platform.adapter.in.requests.CreateGameRequest;
+import kdg.be.team13.bandit_games.platform.port.in.AddAchievementCommand;
+import kdg.be.team13.bandit_games.platform.port.in.AddAchievementUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.CreateGameCommand;
 import kdg.be.team13.bandit_games.platform.port.in.CreateGameUseCase;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/games")
 public class GameController {
 
     private final CreateGameUseCase createGame;
+    private final AddAchievementUseCase addAchievementUseCase;
 
-    public GameController(CreateGameUseCase createGame) {
+    public GameController(CreateGameUseCase createGame, AddAchievementUseCase addAchievementUseCase) {
         this.createGame = createGame;
+        this.addAchievementUseCase = addAchievementUseCase;
     }
 
     @PostMapping
@@ -23,4 +27,17 @@ public class GameController {
         createGame.handle(new CreateGameCommand(request.name(), request.description()));
     }
 
+    @PostMapping("/{gameId}/achievements")
+    public void addAchievement(
+            @PathVariable UUID gameId,
+            @RequestBody AddAchievementRequest request
+    ) {
+        addAchievementUseCase.addAchievement(
+                new AddAchievementCommand(
+                        gameId,
+                        request.name(),
+                        request.description()
+                )
+        );
+    }
 }
