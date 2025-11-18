@@ -11,7 +11,7 @@ public class Game {
 
     private final List<Achievement> achievements;
 
-    private Game(GameId id, String name, String description, List<Achievement> achievements) {
+    public Game(GameId id, String name, String description, List<Achievement> achievements) {
         this.id = id;
         this.name = name;
         this.description = description;
