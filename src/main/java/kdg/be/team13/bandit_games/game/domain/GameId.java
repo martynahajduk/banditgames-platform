@@ -1,4 +1,4 @@
-package kdg.be.team13.bandit_games.gameplay.domain;
+package kdg.be.team13.bandit_games.game.domain;
 
 import java.util.UUID;
 
