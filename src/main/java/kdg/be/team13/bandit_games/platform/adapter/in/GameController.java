@@ -1,8 +1,8 @@
 package kdg.be.team13.bandit_games.platform.adapter.in;
 
 import kdg.be.team13.bandit_games.platform.adapter.in.requests.CreateGameRequest;
-import kdg.be.team13.bandit_games.platform.port.in.commands.CreateGameCommand;
-import kdg.be.team13.bandit_games.platform.port.in.useCases.CreateGameUseCase;
+import kdg.be.team13.bandit_games.platform.port.in.CreateGameCommand;
+import kdg.be.team13.bandit_games.platform.port.in.CreateGameUseCase;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
