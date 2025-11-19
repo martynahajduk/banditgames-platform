@@ -32,6 +32,15 @@ public class PlayerJpaEntity {
 
     @ElementCollection
     @CollectionTable(
+            name = "player_pending_invitations",
+            schema = "kdg_platform",
+            joinColumns = @JoinColumn(name = "player_id")
+    )
+    @Column(name = "sender_id")
+    private List<UUID> pendingInvitationIds = new ArrayList<>();
+
+    @ElementCollection
+    @CollectionTable(
             name = "player_favourite_games",
             schema = "kdg_platform",
             joinColumns = @JoinColumn(name = "player_id")
@@ -41,12 +50,12 @@ public class PlayerJpaEntity {
 
     @ElementCollection
     @CollectionTable(
-            name = "player_favourite_achievements",
+            name = "player_achievements",
             schema = "kdg_platform",
             joinColumns = @JoinColumn(name = "player_id")
     )
     @Column(name = "achievement_id")
-    private List<UUID> favouriteAchievementIds = new ArrayList<>();
+    private List<UUID> achievementIds = new ArrayList<>();
 
 
     public PlayerJpaEntity(UUID id, String name, String surname, String username) {
@@ -107,11 +116,19 @@ public class PlayerJpaEntity {
         this.favouriteGameIds = favouriteGameIds;
     }
 
-    public List<UUID> getFavouriteAchievementIds() {
-        return favouriteAchievementIds;
+    public List<UUID> getAchievementIds() {
+        return achievementIds;
     }
 
-    public void setFavouriteAchievementIds(List<UUID> favouriteAchievementIds) {
-        this.favouriteAchievementIds = favouriteAchievementIds;
+    public void setAchievementIds(List<UUID> favouriteAchievementIds) {
+        this.achievementIds = favouriteAchievementIds;
+    }
+
+    public List<UUID> getPendingInvitationIds() {
+        return pendingInvitationIds;
+    }
+
+    public void setPendingInvitationIds(List<UUID> pendingInvitationIds) {
+        this.pendingInvitationIds = pendingInvitationIds;
     }
 }

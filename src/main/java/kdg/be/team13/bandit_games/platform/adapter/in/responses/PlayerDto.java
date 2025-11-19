@@ -1,4 +1,4 @@
-package kdg.be.team13.bandit_games.platform.adapter.in;
+package kdg.be.team13.bandit_games.platform.adapter.in.responses;
 
 import kdg.be.team13.bandit_games.platform.domain.Player;
 

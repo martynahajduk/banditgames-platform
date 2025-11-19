@@ -20,12 +20,6 @@ VALUES
     ('323e4567-e89b-12d3-a456-426614174002', 'Alice', 'Wonder', 'alice_w')
     ON CONFLICT (id) DO NOTHING;
 
--- Friends
-INSERT INTO kdg_platform.player_friends (player_id, friend_id)
-VALUES
-    ('123e4567-e89b-12d3-a456-426614174000', '223e4567-e89b-12d3-a456-426614174001'),
-    ('223e4567-e89b-12d3-a456-426614174001', '123e4567-e89b-12d3-a456-426614174000')
-    ON CONFLICT DO NOTHING;
 
 -- Favourite Games
 INSERT INTO kdg_platform.player_favourite_games (player_id, game_id)
@@ -34,7 +28,7 @@ VALUES
     ON CONFLICT DO NOTHING;
 
 -- Favourite Achievements
-INSERT INTO kdg_platform.player_favourite_achievements (player_id, achievement_id)
+INSERT INTO kdg_platform.player_achievements (player_id, achievement_id)
 VALUES
     ('223e4567-e89b-12d3-a456-426614174001', 'b2222222-2222-2222-2222-222222222222')
     ON CONFLICT DO NOTHING;

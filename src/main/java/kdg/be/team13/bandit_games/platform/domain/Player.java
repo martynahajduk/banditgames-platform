@@ -11,7 +11,7 @@ public class Player {
     private List<GameId> favouriteGames = new ArrayList<>();
     private List<AchievementId> favouriteAchievements = new ArrayList<>();
     private List<PlayerId> friends = new ArrayList<>();
-    // TODO add logic of friends invitations
+    private List<PlayerId> pendingInvitations = new ArrayList<>();
 
     public Player(PlayerId id, String username, String surname, String name) {
         this.id = id;
@@ -22,6 +22,37 @@ public class Player {
 
     public static Player create(String name, String surname, String username) {
         return new Player(PlayerId.newId(), name, surname, username);
+    }
+
+    public void sendFriendRequest(Player targetPlayer) {
+        if (targetPlayer.id.equals(this.id)) {
+            throw new IllegalArgumentException("Cannot send friend request to yourself");
+        }
+        if (this.friends.contains(targetPlayer.id)) {
+            throw new IllegalArgumentException("Already friends with this player");
+        }
+        if (targetPlayer.pendingInvitations.contains(this.id)) {
+            throw new IllegalArgumentException("Friend request already sent");
+        }
+        targetPlayer.pendingInvitations.add(this.id);
+    }
+
+    public void acceptFriendRequest(PlayerId senderId) {
+        if (!this.pendingInvitations.contains(senderId)) {
+            throw new IllegalArgumentException("No pending invitation from this player");
+        }
+        this.pendingInvitations.remove(senderId);
+        if (!this.friends.contains(senderId)) {
+            this.friends.add(senderId);
+        }
+    }
+
+    public void declineFriendRequest(PlayerId senderId) {
+        if (!this.pendingInvitations.contains(senderId)) {
+            throw new IllegalArgumentException("No pending invitation from this player");
+        }
+
+        this.pendingInvitations.remove(senderId);
     }
 
     public void addFriend(PlayerId friendId) {
@@ -36,10 +67,6 @@ public class Player {
 
     public void removeFriend(PlayerId friendId) {
         friends.remove(friendId);
-    }
-
-    public boolean isFriendsWith(PlayerId friendId) {
-        return friends.contains(friendId);
     }
 
     public void addFavouriteGame(GameId gameId) {
@@ -78,6 +105,10 @@ public class Player {
 
     public List<PlayerId> getFriends() {
         return friends;
+    }
+
+    public List<PlayerId> getPendingInvitations() {
+        return pendingInvitations;
     }
 }
 
