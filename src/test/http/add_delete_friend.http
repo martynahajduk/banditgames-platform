@@ -1,4 +1,4 @@
-### send invitation + accept invitation + query friends
+### send invitation + accept invitation + delet friend
 POST http://localhost:8080/api/players/323e4567-e89b-12d3-a456-426614174002/friends/request
 Content-Type: application/json
 
@@ -11,6 +11,9 @@ POST http://localhost:8080/api/players/123e4567-e89b-12d3-a456-426614174000/frie
 
 ###
 POST http://localhost:8080/api/players/123e4567-e89b-12d3-a456-426614174000/friends/reject/323e4567-e89b-12d3-a456-426614174002
+
+###
+DELETE http://localhost:8080/api/players/123e4567-e89b-12d3-a456-426614174000/friends/323e4567-e89b-12d3-a456-426614174002
 
 
 

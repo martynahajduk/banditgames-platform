@@ -24,14 +24,16 @@ public class PlayerController {
     private final GetPendingInvitationsUseCase getPendingInvitationsUseCase;
     private final GetFriendsUseCase getFriendsUseCase;
     private final RejectFriendRequestUseCase rejectFriendRequestUseCase;
+    private final RemoveFriendUseCase removeFriendUseCase;
 
-    public PlayerController(SearchPlayersUseCase searchPlayersUseCase, SendFriendRequestUseCase sendFriendRequestUseCase, AcceptFriendRequestUseCase acceptFriendRequestUseCase, GetPendingInvitationsUseCase getPendingInvitationsUseCase, GetFriendsUseCase getFriendsUseCase, RejectFriendRequestUseCase rejectFriendRequestUseCase) {
+    public PlayerController(SearchPlayersUseCase searchPlayersUseCase, SendFriendRequestUseCase sendFriendRequestUseCase, AcceptFriendRequestUseCase acceptFriendRequestUseCase, GetPendingInvitationsUseCase getPendingInvitationsUseCase, GetFriendsUseCase getFriendsUseCase, RejectFriendRequestUseCase rejectFriendRequestUseCase, RemoveFriendUseCase removeFriendUseCase) {
         this.searchPlayersUseCase = searchPlayersUseCase;
         this.sendFriendRequestUseCase = sendFriendRequestUseCase;
         this.acceptFriendRequestUseCase = acceptFriendRequestUseCase;
         this.getPendingInvitationsUseCase = getPendingInvitationsUseCase;
         this.getFriendsUseCase = getFriendsUseCase;
         this.rejectFriendRequestUseCase = rejectFriendRequestUseCase;
+        this.removeFriendUseCase = removeFriendUseCase;
     }
 
     @GetMapping("/search")
@@ -90,5 +92,15 @@ public class PlayerController {
     public void rejectFriendRequest(@PathVariable String receiverId, @PathVariable String senderId) {
         RejectFriendRequestCommand command = new RejectFriendRequestCommand(receiverId, senderId);
         rejectFriendRequestUseCase.rejectFriendRequest(command);
+    }
+
+    @DeleteMapping("/{playerId}/friends/{friendId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeFriend(
+            @PathVariable String playerId,
+            @PathVariable String friendId
+    ) {
+        RemoveFriendCommand command = new RemoveFriendCommand(playerId, friendId);
+        removeFriendUseCase.removeFriend(command);
     }
 }
