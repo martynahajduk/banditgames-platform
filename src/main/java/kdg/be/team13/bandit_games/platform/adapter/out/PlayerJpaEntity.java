@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name="players")
+@Table(schema = "kdg_platform", name = "players")
 public class PlayerJpaEntity {
     @Id
     private UUID id;

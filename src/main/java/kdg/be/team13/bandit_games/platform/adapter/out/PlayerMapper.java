@@ -4,31 +4,37 @@ import kdg.be.team13.bandit_games.platform.domain.AchievementId;
 import kdg.be.team13.bandit_games.platform.domain.GameId;
 import kdg.be.team13.bandit_games.platform.domain.Player;
 import kdg.be.team13.bandit_games.platform.domain.PlayerId;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.stream.Collectors;
 
 @Component
 public class PlayerMapper {
+
+    private static final Logger log = LoggerFactory.getLogger(PlayerMapper.class);
+
     public Player toDomain(PlayerJpaEntity entity) {
          Player player = new Player(
-                new PlayerId(entity.getId()),
-                entity.getName(),
-                entity.getSurname(),
-                entity.getUsername()
+                PlayerId.of(entity.getId()),
+                 entity.getUsername(),
+                 entity.getSurname(),
+                 entity.getName()
         );
-        entity.getFriendIds().forEach(friendId ->
-                player.getFriends().add(new PlayerId(friendId))
-        );
+        player.getFriends().addAll(entity.getFriendIds());
+
         entity.getFavouriteGameIds().forEach(gameId ->
                 player.getFavouriteGames().add(new GameId(gameId))
         );
         entity.getAchievementIds().forEach(achId ->
                 player.getFavouriteAchievements().add(new AchievementId(achId))
         );
-        entity.getPendingInvitationIds().forEach(senderId ->
-                player.getPendingInvitations().add(new PlayerId(senderId))
-        );
+        log.error("entity pending invitation ids: {}", entity.getPendingInvitationIds());
+
+        player.getPendingInvitations().addAll(entity.getPendingInvitationIds());
+
+        log.error("player pending invitation ids: {}", player.getPendingInvitations());
 
         return player;
     }
@@ -41,9 +47,7 @@ public class PlayerMapper {
                 player.getUsername()
         );
         entity.setFriendIds(
-                player.getFriends().stream()
-                        .map(PlayerId::value)
-                        .collect(Collectors.toList())
+                player.getFriends()
         );
         entity.setFavouriteGameIds(
                 player.getFavouriteGames().stream()
@@ -56,9 +60,7 @@ public class PlayerMapper {
                         .collect(Collectors.toList())
         );
         entity.setPendingInvitationIds(
-                player.getPendingInvitations().stream()
-                        .map(PlayerId::value)
-                        .collect(Collectors.toList())
+                player.getPendingInvitations()
         );
 
         return entity;

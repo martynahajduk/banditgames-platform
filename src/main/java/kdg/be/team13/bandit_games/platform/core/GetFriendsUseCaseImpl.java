@@ -1,15 +1,13 @@
 package kdg.be.team13.bandit_games.platform.core;
 
-import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.platform.domain.Player;
-import kdg.be.team13.bandit_games.platform.domain.PlayerId;
-import kdg.be.team13.bandit_games.platform.port.in.GetFriendsQuery;
-import kdg.be.team13.bandit_games.platform.port.in.GetFriendsUseCase;
+import kdg.be.team13.bandit_games.platform.port.in.queries.GetFriendsQuery;
+import kdg.be.team13.bandit_games.platform.port.in.useCases.GetFriendsUseCase;
 import kdg.be.team13.bandit_games.platform.port.out.LoadPlayerPort;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class GetFriendsUseCaseImpl implements GetFriendsUseCase {
@@ -22,18 +20,17 @@ public class GetFriendsUseCaseImpl implements GetFriendsUseCase {
 
     @Override
     public List<Player> getFriends(GetFriendsQuery query) {
-        PlayerId playerId = PlayerId.of(query.playerId());
-        Player player = loadPlayerPort.loadPlayer(playerId)
+        Player player = loadPlayerPort.loadPlayer(query.playerId())
                 .orElseThrow(() -> new IllegalArgumentException("Player not found: " + query.playerId()));
 
-        List<PlayerId> friendIds = player.getFriends();
+        List<UUID> friendIds = player.getFriends();
 
         if (friendIds.isEmpty()) {
             return List.of();
         }
 
         List<Player> friends = new ArrayList<>();
-        for (PlayerId friendId : friendIds) {
+        for (UUID friendId : friendIds) {
             loadPlayerPort.loadPlayer(friendId).ifPresent(friends::add);
         }
 
