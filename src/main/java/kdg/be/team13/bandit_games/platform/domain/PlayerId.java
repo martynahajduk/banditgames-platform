@@ -12,4 +12,8 @@ public record PlayerId(UUID value) {
     public static PlayerId newId() {
         return new PlayerId(UUID.randomUUID());
     }
+
+    public static PlayerId of(String value) {
+        return new PlayerId(UUID.fromString(value));
+    }
 }

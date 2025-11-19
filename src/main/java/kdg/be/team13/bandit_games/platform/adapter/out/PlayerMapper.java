@@ -23,8 +23,11 @@ public class PlayerMapper {
         entity.getFavouriteGameIds().forEach(gameId ->
                 player.getFavouriteGames().add(new GameId(gameId))
         );
-        entity.getFavouriteAchievementIds().forEach(achId ->
+        entity.getAchievementIds().forEach(achId ->
                 player.getFavouriteAchievements().add(new AchievementId(achId))
+        );
+        entity.getPendingInvitationIds().forEach(senderId ->
+                player.getPendingInvitations().add(new PlayerId(senderId))
         );
 
         return player;
@@ -47,9 +50,14 @@ public class PlayerMapper {
                         .map(GameId::uuid)
                         .collect(Collectors.toList())
         );
-        entity.setFavouriteAchievementIds(
+        entity.setAchievementIds(
                 player.getFavouriteAchievements().stream()
                         .map(AchievementId::uuid)
+                        .collect(Collectors.toList())
+        );
+        entity.setPendingInvitationIds(
+                player.getPendingInvitations().stream()
+                        .map(PlayerId::value)
                         .collect(Collectors.toList())
         );
 
