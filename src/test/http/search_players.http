@@ -1,0 +1,4 @@
+### Search players (for friends functionality)
+GET http://localhost:8080/api/players/search?query=jo
+
+###
