@@ -2,11 +2,10 @@ package kdg.be.team13.bandit_games.platform.core;
 
 
 import kdg.be.team13.bandit_games.platform.domain.Achievement;
-import kdg.be.team13.bandit_games.platform.domain.AchievementId;
 import kdg.be.team13.bandit_games.platform.domain.Game;
 import kdg.be.team13.bandit_games.platform.domain.GameId;
-import kdg.be.team13.bandit_games.platform.port.in.AddAchievementCommand;
-import kdg.be.team13.bandit_games.platform.port.in.AddAchievementUseCase;
+import kdg.be.team13.bandit_games.platform.port.in.commands.AddAchievementCommand;
+import kdg.be.team13.bandit_games.platform.port.in.useCases.AddAchievementUseCase;
 import kdg.be.team13.bandit_games.platform.port.out.LoadGamePort;
 import kdg.be.team13.bandit_games.platform.port.out.SaveGamePort;
 import org.slf4j.Logger;

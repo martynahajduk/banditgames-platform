@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.util.UUID;
 
 @Entity
-@Table(name = "games", schema = "TicTakToe")
+@Table(name = "games", schema = "kdg_tic_tac_toe")
 public class Game {
 
     @Id

@@ -2,10 +2,10 @@ package kdg.be.team13.bandit_games.platform.adapter.in;
 
 import kdg.be.team13.bandit_games.platform.adapter.in.requests.AddAchievementRequest;
 import kdg.be.team13.bandit_games.platform.adapter.in.requests.CreateGameRequest;
-import kdg.be.team13.bandit_games.platform.port.in.AddAchievementCommand;
-import kdg.be.team13.bandit_games.platform.port.in.AddAchievementUseCase;
-import kdg.be.team13.bandit_games.platform.port.in.CreateGameCommand;
-import kdg.be.team13.bandit_games.platform.port.in.CreateGameUseCase;
+import kdg.be.team13.bandit_games.platform.port.in.commands.AddAchievementCommand;
+import kdg.be.team13.bandit_games.platform.port.in.useCases.AddAchievementUseCase;
+import kdg.be.team13.bandit_games.platform.port.in.commands.CreateGameCommand;
+import kdg.be.team13.bandit_games.platform.port.in.useCases.CreateGameUseCase;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
