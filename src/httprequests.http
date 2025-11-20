@@ -1,0 +1,36 @@
+POST http://localhost:8044/api/game/move
+Content-Type: application/json
+Accept: application/json
+
+{
+  "board": [
+    ["X", "O", ""],
+    ["", "X", ""],
+    ["O", "", ""]
+  ],
+  "currentPlayer": "X",
+  "move": {
+    "row": 0,
+    "col": 2
+  }
+}
+
+###
+POST http://localhost:8080/api/players/8f6c2c4e-1c4f-4c3c-b8e0-d1d4e62c99b5/friends/request
+Content-Type: application/json
+
+{
+  "targetUsername": "ivanP"
+}
+
+###
+
+###
+PATCH http://localhost:8080/api/players/3c791e2c-6c54-47c7-a2c8-1e7c28b8c0e2/friends/reject/8f6c2c4e-1c4f-4c3c-b8e0-d1d4e62c99b5
+
+###
+
+
+
+
+
