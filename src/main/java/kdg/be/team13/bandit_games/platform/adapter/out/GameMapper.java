@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Component
 public class GameMapper {
@@ -30,7 +31,7 @@ public class GameMapper {
                     ae.setDescription(a.description());
                     return ae;
                 })
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
 
         entity.setAchievements(achievementEntities);
         return entity;
@@ -43,7 +44,7 @@ public class GameMapper {
                         ae.getName(),
                         ae.getDescription()
                 ))
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
 
         return new Game(
                 new GameId(entity.getId()),
