@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class AddAchievementUseCaseImpl implements AddAchievementUseCase {
-    private static final Logger log = LoggerFactory.getLogger(CreateGameUseCaseImpl.class);
+    private static final Logger log = LoggerFactory.getLogger(AddAchievementUseCaseImpl.class);
 
     private final SaveGamePort saveGamePort;
     private final LoadGamePort loadGamePort;
