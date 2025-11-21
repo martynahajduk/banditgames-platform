@@ -1,6 +1,7 @@
 package kdg.be.team13.bandit_games.platform.core;
 
 
+import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.platform.domain.Achievement;
 import kdg.be.team13.bandit_games.platform.domain.Game;
 import kdg.be.team13.bandit_games.platform.domain.GameId;
@@ -13,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
+@Transactional
 public class AddAchievementUseCaseImpl implements AddAchievementUseCase {
     private static final Logger log = LoggerFactory.getLogger(CreateGameUseCaseImpl.class);
 

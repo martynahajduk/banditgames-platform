@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS kdg_platform.player_friends (
 );
 
 CREATE TABLE IF NOT EXISTS kdg_platform.player_pending_invitations (
-                                                                       id UUID NOT NULL,
+                                                                       player_id UUID NOT NULL,
                                                                        sender_id UUID NOT NULL,
                                                                        PRIMARY KEY (player_id, sender_id),
                                                                        FOREIGN KEY (player_id) REFERENCES kdg_platform.players(id) ON DELETE CASCADE

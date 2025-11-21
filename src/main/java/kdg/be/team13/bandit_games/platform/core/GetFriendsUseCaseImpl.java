@@ -1,5 +1,6 @@
 package kdg.be.team13.bandit_games.platform.core;
 
+import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.platform.domain.Player;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetFriendsQuery;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.GetFriendsUseCase;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@Transactional
 public class GetFriendsUseCaseImpl implements GetFriendsUseCase {
 
     private final LoadPlayerPort loadPlayerPort;
