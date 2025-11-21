@@ -6,6 +6,7 @@ import kdg.be.team13.bandit_games.platform.adapter.in.responses.PlayerDto;
 import kdg.be.team13.bandit_games.platform.domain.Player;
 import kdg.be.team13.bandit_games.platform.port.in.commands.AcceptFriendRequestCommand;
 import kdg.be.team13.bandit_games.platform.port.in.commands.RejectFriendRequestCommand;
+import kdg.be.team13.bandit_games.platform.port.in.commands.RemoveFriendCommand;
 import kdg.be.team13.bandit_games.platform.port.in.commands.SendFriendRequestCommand;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetFriendsQuery;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetPendingInvitationsQuery;
@@ -30,14 +31,19 @@ public class PlayerController {
     private final GetPendingInvitationsUseCase getPendingInvitationsUseCase;
     private final GetFriendsUseCase getFriendsUseCase;
     private final RejectFriendRequestUseCase rejectFriendRequestUseCase;
+    private final RemoveFriendUseCase removeFriendUseCase;
 
-    public PlayerController(SearchPlayersUseCase searchPlayersUseCase, SendFriendRequestUseCase sendFriendRequestUseCase, AcceptFriendRequestUseCase acceptFriendRequestUseCase, GetPendingInvitationsUseCase getPendingInvitationsUseCase, GetFriendsUseCase getFriendsUseCase, RejectFriendRequestUseCase rejectFriendRequestUseCase) {
+    public PlayerController(SearchPlayersUseCase searchPlayersUseCase, SendFriendRequestUseCase sendFriendRequestUseCase,
+                            AcceptFriendRequestUseCase acceptFriendRequestUseCase, GetPendingInvitationsUseCase getPendingInvitationsUseCase,
+                            GetFriendsUseCase getFriendsUseCase, RejectFriendRequestUseCase rejectFriendRequestUseCase,
+                            RemoveFriendUseCase removeFriendUseCase) {
         this.searchPlayersUseCase = searchPlayersUseCase;
         this.sendFriendRequestUseCase = sendFriendRequestUseCase;
         this.acceptFriendRequestUseCase = acceptFriendRequestUseCase;
         this.getPendingInvitationsUseCase = getPendingInvitationsUseCase;
         this.getFriendsUseCase = getFriendsUseCase;
         this.rejectFriendRequestUseCase = rejectFriendRequestUseCase;
+        this.removeFriendUseCase = removeFriendUseCase;
     }
 
     @GetMapping("/search")
@@ -100,4 +106,16 @@ public class PlayerController {
 
         return ResponseEntity.ok().build();
     }
+
+    @DeleteMapping("/{playerId}/friends/{friendId}")
+    public ResponseEntity<Void> removeFriend(
+            @PathVariable String playerId,
+            @PathVariable String friendId
+    ) {
+        RemoveFriendCommand command = new RemoveFriendCommand(playerId, friendId);
+        removeFriendUseCase.removeFriend(command);
+
+        return ResponseEntity.noContent().build();
+    }
+
 }

@@ -66,14 +66,16 @@ public class Player {
         friends.add(friendId);
     }
 
-    public void removeFriend(PlayerId friendId) {
-        friends.remove(friendId.value());
+    public void removeFriend(UUID friendId) {
+        if (!friends.contains(friendId)) {
+            throw new IllegalArgumentException("Not friends with this player");
+        }
+        friends.remove(friendId);
     }
 
-    public void addFavouriteGame(GameId gameId) {
-        if (!favouriteGames.contains(gameId)) {
-            favouriteGames.add(gameId);
-        }
+
+    public boolean isFriendsWith(UUID friendId) {
+        return friends.contains(friendId);
     }
 
     public void removeFavouriteGame(GameId gameId) {
