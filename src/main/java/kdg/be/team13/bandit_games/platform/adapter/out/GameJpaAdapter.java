@@ -6,6 +6,7 @@ import kdg.be.team13.bandit_games.platform.port.out.LoadGamePort;
 import kdg.be.team13.bandit_games.platform.port.out.SaveGamePort;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -30,5 +31,12 @@ public class GameJpaAdapter implements SaveGamePort,
     public Optional<Game> loadById(GameId id) {
         return repository.findById(id.uuid())
                 .map(mapper::toDomain);
+    }
+
+    @Override
+    public List<Game> loadAll() {
+        return repository.findAll().stream()
+                .map(mapper::toDomain)
+                .toList();
     }
 }
