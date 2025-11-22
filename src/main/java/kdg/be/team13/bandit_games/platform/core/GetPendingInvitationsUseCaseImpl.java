@@ -1,5 +1,6 @@
 package kdg.be.team13.bandit_games.platform.core;
 
+import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.platform.domain.Player;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetPendingInvitationsQuery;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.GetPendingInvitationsUseCase;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@Transactional
 public class GetPendingInvitationsUseCaseImpl implements GetPendingInvitationsUseCase {
 
     private final LoadPlayerPort loadPlayerPort;
