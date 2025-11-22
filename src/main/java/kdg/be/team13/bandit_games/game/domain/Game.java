@@ -36,6 +36,12 @@ public class Game {
         this.moveNumber = moveNumber;
     }
 
+    public Game(Board board, Player currentPlayer, GameStatus status) {
+        this.board = board;
+        this.currentPlayer = currentPlayer;
+        this.status = status;
+    }
+
     public UUID getId() {
         return id;
     }
@@ -58,5 +64,29 @@ public class Game {
 
     public int getMoveNumber() {
         return moveNumber;
+    }
+
+    public void setBoard(Board board) {
+        this.board = board;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public void setCurrentPlayer(Player currentPlayer) {
+        this.currentPlayer = currentPlayer;
+    }
+
+    public void setStatus(GameStatus status) {
+        this.status = status;
+    }
+
+    public void setOutcome(Outcome outcome) {
+        this.outcome = outcome;
+    }
+
+    public void setMoveNumber(int moveNumber) {
+        this.moveNumber = moveNumber;
     }
 }

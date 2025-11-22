@@ -1,6 +1,5 @@
 package kdg.be.team13.bandit_games.game.service.dto;
 
-import kdg.be.team13.bandit_games.game.domain.Move;
 
 public record MoveDTO(
         int row,

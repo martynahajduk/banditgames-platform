@@ -1,48 +1,35 @@
 package kdg.be.team13.bandit_games.game.service.dto;
 
-import kdg.be.team13.bandit_games.game.domain.Cell;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import kdg.be.team13.bandit_games.game.domain.Game;
 import kdg.be.team13.bandit_games.game.domain.Move;
+import kdg.be.team13.bandit_games.game.service.BoardConverter;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public record GameState(
         List<List<String>> board,
+
+        @JsonProperty("current_player")  // Map snake_case from Python
         String currentPlayer,
+
+        @JsonProperty("legal_moves")      // Map snake_case from Python
         List<MoveDTO> legalMoves,
+
+        @JsonProperty("game_status")      // Map snake_case from Python
         String gameStatus
 ) {
 
     public static GameState from(final Game game, final List<Move> legalMoves) {
         return new GameState(
-                convertBoard(game.getBoard().getBoard()),
+                BoardConverter.to2d(game.getBoard()),
                 game.getCurrentPlayer().name(),
                 legalMoves.stream().map(move -> MoveDTO.from(move.getRow(), move.getCol())).toList(),
                 game.getStatus().name()
         );
     }
 
-    private static List<List<String>> convertBoard(List<Cell> cells) {
-        List<List<String>> board = new ArrayList<>();
 
-        // Convert flat list to 3x3 grid
-        for (int row = 0; row < 3; row++) {
-            List<String> rowData = new ArrayList<>();
-            for (int col = 0; col < 3; col++) {
-                int index = row * 3 + col;
-                Cell cell = cells.get(index);
 
-                String value = switch (cell.getValue()) {
-                    case X -> "X";
-                    case O -> "O";
-                    case EMPTY -> "";
-                };
-                rowData.add(value);
-            }
-            board.add(rowData);
-        }
 
-        return board;
-    }
 }

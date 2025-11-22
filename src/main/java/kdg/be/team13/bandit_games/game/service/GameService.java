@@ -1,11 +1,6 @@
 package kdg.be.team13.bandit_games.game.service;
 
-import kdg.be.team13.bandit_games.game.domain.Board;
-import kdg.be.team13.bandit_games.game.domain.Cell;
-import kdg.be.team13.bandit_games.game.domain.Game;
-import kdg.be.team13.bandit_games.game.domain.Mark;
-import kdg.be.team13.bandit_games.game.domain.Move;
-import kdg.be.team13.bandit_games.game.domain.Player;
+import kdg.be.team13.bandit_games.game.domain.*;
 import kdg.be.team13.bandit_games.game.exceptions.GameNotFoundException;
 import kdg.be.team13.bandit_games.game.repository.TicTacToeRepository;
 import kdg.be.team13.bandit_games.game.service.dto.GameState;
@@ -27,45 +22,57 @@ public class GameService {
         this.gameEngine = gameEngine;
     }
 
+
+    public void startGame() {
+        Board board = new Board();
+        Game game = new Game(board, Player.X, GameStatus.IN_PROGRESS);
+        repository.save(game);
+    }
+
     /**
      * Returns the current game state (board + currentPlayer + legal moves)
      * for the given game id.
      */
-    public void makeMove(UUID gameId, int col, int row) {
+    public GameState makeMove(UUID gameId, int row, int col) {
         Game game = repository.findById(gameId)
                 .orElseThrow(() -> new GameNotFoundException("Game with id: " + gameId + " not found!"));
 
         Player currentPlayer = game.getCurrentPlayer();
+        List<Move> legalMoves = getLegalMoves(game.getBoard(), currentPlayer);
 
-        List<Move> legalMoves = getLegalMoves(currentPlayer, game.getBoard());
+        // 1. Build GameState DTO for Python
+        GameState state = GameState.from(game, legalMoves);
 
         GameState updatedState = gameEngine
-                .applyMove(GameState.from(game, legalMoves), MoveDTO.from(col, row));
+                .applyMove(state, MoveDTO.from(row, col));
 
-        System.out.println(updatedState + "idk");
+        Board board = BoardConverter.from2d(updatedState.board());
+        game.setBoard(board);
+
+        // Update current player based on Python response
+        game.setCurrentPlayer(Player.valueOf(updatedState.currentPlayer()));
+
+
+        // Update game status
+        GameStatus status = "FINISHED".equals(updatedState.gameStatus())
+                ? GameStatus.FINISHED
+                : GameStatus.IN_PROGRESS;
+        game.setStatus(status);
+
+        repository.save(game);
+
+        return updatedState;
     }
+    private List<Move> getLegalMoves(Board board, Player currentPlayer) {
+        List<Move> legalMoves = new ArrayList<>();
 
-//    private void updateGameState(Game game, GameState gameState) {
-//
-//    }
-
-    /**
-     * Computes all legal moves for the given player on the given board.
-     * A legal move is any EMPTY cell on the 3x3 grid.
-     */
-    private List<Move> getLegalMoves(Player currentPlayer, Board board) {
-        List<Cell> grid = board.getBoard();
-        List<Move> moves = new ArrayList<>();
-
-        for (int i = 0; i < grid.size(); i++) {
-            Cell cell = grid.get(i);
+        for (Cell cell : board.getBoard()) {
             if (cell.getValue() == Mark.EMPTY) {
-                // Convert linear index to row/col
-                int row = cell.getRow();
-                int col = cell.getCol();
-                moves.add(new Move(col, row, currentPlayer));
+                legalMoves.add(new Move(cell.getRow(), cell.getCol(), currentPlayer));
             }
         }
-        return moves;
+        return legalMoves;
     }
+
+
 }
