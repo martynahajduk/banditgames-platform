@@ -19,7 +19,6 @@ public class LogListener {
     public void onMove(final MoveMadeEvent event) {
 
         AIGameplayLogEntry entry = new AIGameplayLogEntry(
-                event.gameId(),
                 event.gameSessionId(),
                 event.playerId(),
                 event.playedBy(),
@@ -28,21 +27,26 @@ public class LogListener {
                 event.chosenMoveJson(),
                 event.gameStatus(),
                 event.timestamp(),
+
                 event.mctsIterations(),
-                event.mctsSimulationDepth(),
-                event.timeBudgetMs(),
                 event.explorationConstant(),
                 event.visitCountsJson(),
                 event.actionScoresJson(),
                 event.policyVectorJson(),
                 event.bestVisitCount(),
                 event.bestQValue(),
-                event.isTerminal(),
-                event.outcome(),
-                event.reward(),
-                event.heuristicValue(),
+                event.moveConfidence(),
+                event.branchingFactor(),
+                event.exploredActions(),
+                event.mctsTreeSize(),
+                event.rolloutCount(),
+                event.rolloutDepthAverage(),
+                event.rolloutDepthMax(),
+                event.mctsSearchDurationMs(),
                 event.aiLatencyMs(),
-                event.aiDifficulty()
+
+                event.aiDifficulty(),
+                event.outcome()
         );
 
         loggingService.save(entry);

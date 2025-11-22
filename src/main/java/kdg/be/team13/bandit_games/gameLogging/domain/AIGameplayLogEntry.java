@@ -12,9 +12,6 @@ public class AIGameplayLogEntry {
     @Column(name = "log_id", nullable = false, updatable = false)
     private UUID logId;
 
-    @Column(name = "game_id", nullable = false)
-    private UUID gameId;
-
     @Column(name = "game_session_id", nullable = false)
     private UUID gameSessionId;
 
@@ -39,15 +36,15 @@ public class AIGameplayLogEntry {
     @Column(name = "logged_at", nullable = false)
     private LocalDateTime timestamp;
 
+    @Column(name = "ai_difficulty")
+    private String aiDifficulty;
+
+    @Column(name = "outcome")
+    private String outcome;
+
     // AI evaluations
     @Column(name = "mcts_iterations")
     private Integer mctsIterations;
-
-    @Column(name = "mcts_simulation_depth")
-    private Integer mctsSimulationDepth;
-
-    @Column(name = "time_budget_ms")
-    private Integer timeBudgetMs;
 
     @Column(name = "exploration_constant")
     private Double explorationConstant;
@@ -67,29 +64,36 @@ public class AIGameplayLogEntry {
     @Column(name = "best_q_value")
     private Double bestQValue;
 
-    @Column(name = "is_terminal")
-    private Boolean isTerminal;
+    @Column(name = "move_confidence")
+    private Double moveConfidence;
 
-    @Column(name = "outcome")
-    private String outcome;
+    @Column(name = "branching_factor")
+    private Integer branchingFactor;
 
-    @Column(name = "reward")
-    private Double reward;
+    @Column(name = "explored_actions")
+    private Integer exploredActions;
 
-    @Column(name = "heuristic_value")
-    private Double heuristicValue;
+    @Column(name = "mcts_tree_size")
+    private Integer mctsTreeSize;
+
+    @Column(name = "rollout_count")
+    private Integer rolloutCount;
+
+    @Column(name = "rollout_depth_average")
+    private Double rolloutDepthAverage;
+
+    @Column(name = "rollout_depth_max")
+    private Integer rolloutDepthMax;
+
+    @Column(name = "mcts_search_duration_ms")
+    private Long mctsSearchDurationMs;
 
     @Column(name = "ai_latency_ms")
     private Long aiLatencyMs;
 
-    @Column(name = "ai_difficulty")
-    private String aiDifficulty;
-
     protected AIGameplayLogEntry() {}
 
-    // FULL constructor with all fields
     public AIGameplayLogEntry(
-            UUID gameId,
             UUID gameSessionId,
             UUID playerId,
             String currentPlayer,
@@ -99,23 +103,25 @@ public class AIGameplayLogEntry {
             String gameStatus,
             LocalDateTime timestamp,
             Integer mctsIterations,
-            Integer mctsSimulationDepth,
-            Integer timeBudgetMs,
             Double explorationConstant,
             String visitCountsJson,
             String actionScoresJson,
             String policyVectorJson,
             Integer bestVisitCount,
             Double bestQValue,
-            Boolean isTerminal,
-            String outcome,
-            Double reward,
-            Double heuristicValue,
+            Double moveConfidence,
+            Integer branchingFactor,
+            Integer exploredActions,
+            Integer mctsTreeSize,
+            Integer rolloutCount,
+            Double rolloutDepthAverage,
+            Integer rolloutDepthMax,
+            Long mctsSearchDurationMs,
             Long aiLatencyMs,
-            String aiDifficulty
+            String aiDifficulty,
+            String outcome
     ) {
         this.logId = UUID.randomUUID();
-        this.gameId = gameId;
         this.gameSessionId = gameSessionId;
         this.playerId = playerId;
         this.currentPlayer = currentPlayer;
@@ -124,26 +130,29 @@ public class AIGameplayLogEntry {
         this.chosenMoveJson = chosenMoveJson;
         this.gameStatus = gameStatus;
         this.timestamp = timestamp;
+
         this.mctsIterations = mctsIterations;
-        this.mctsSimulationDepth = mctsSimulationDepth;
-        this.timeBudgetMs = timeBudgetMs;
         this.explorationConstant = explorationConstant;
         this.visitCountsJson = visitCountsJson;
         this.actionScoresJson = actionScoresJson;
         this.policyVectorJson = policyVectorJson;
         this.bestVisitCount = bestVisitCount;
         this.bestQValue = bestQValue;
-        this.isTerminal = isTerminal;
-        this.outcome = outcome;
-        this.reward = reward;
-        this.heuristicValue = heuristicValue;
+        this.moveConfidence = moveConfidence;
+        this.branchingFactor = branchingFactor;
+        this.exploredActions = exploredActions;
+        this.mctsTreeSize = mctsTreeSize;
+        this.rolloutCount = rolloutCount;
+        this.rolloutDepthAverage = rolloutDepthAverage;
+        this.rolloutDepthMax = rolloutDepthMax;
+        this.mctsSearchDurationMs = mctsSearchDurationMs;
         this.aiLatencyMs = aiLatencyMs;
+
         this.aiDifficulty = aiDifficulty;
+        this.outcome = outcome;
     }
 
-    // GETTERS — all fields exposed, no setters (immutable log)
     public UUID getLogId() { return logId; }
-    public UUID getGameId() { return gameId; }
     public UUID getGameSessionId() { return gameSessionId; }
     public UUID getPlayerId() { return playerId; }
     public String getCurrentPlayer() { return currentPlayer; }
@@ -152,19 +161,24 @@ public class AIGameplayLogEntry {
     public String getChosenMoveJson() { return chosenMoveJson; }
     public String getGameStatus() { return gameStatus; }
     public LocalDateTime getTimestamp() { return timestamp; }
+    public String getAiDifficulty() { return aiDifficulty; }
+    public String getOutcome() { return outcome; }
+
     public Integer getMctsIterations() { return mctsIterations; }
-    public Integer getMctsSimulationDepth() { return mctsSimulationDepth; }
-    public Integer getTimeBudgetMs() { return timeBudgetMs; }
     public Double getExplorationConstant() { return explorationConstant; }
     public String getVisitCountsJson() { return visitCountsJson; }
     public String getActionScoresJson() { return actionScoresJson; }
     public String getPolicyVectorJson() { return policyVectorJson; }
     public Integer getBestVisitCount() { return bestVisitCount; }
     public Double getBestQValue() { return bestQValue; }
-    public Boolean getIsTerminal() { return isTerminal; }
-    public String getOutcome() { return outcome; }
-    public Double getReward() { return reward; }
-    public Double getHeuristicValue() { return heuristicValue; }
+
+    public Double getMoveConfidence() { return moveConfidence; }
+    public Integer getBranchingFactor() { return branchingFactor; }
+    public Integer getExploredActions() { return exploredActions; }
+    public Integer getMctsTreeSize() { return mctsTreeSize; }
+    public Integer getRolloutCount() { return rolloutCount; }
+    public Double getRolloutDepthAverage() { return rolloutDepthAverage; }
+    public Integer getRolloutDepthMax() { return rolloutDepthMax; }
+    public Long getMctsSearchDurationMs() { return mctsSearchDurationMs; }
     public Long getAiLatencyMs() { return aiLatencyMs; }
-    public String getAiDifficulty() { return aiDifficulty; }
 }
