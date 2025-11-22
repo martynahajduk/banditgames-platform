@@ -1,18 +1,40 @@
 package kdg.be.team13.bandit_games.game.domain;
 
-import jakarta.persistence.Embeddable;
 
+import jakarta.persistence.*;
+
+import java.util.UUID;
+
+@Entity
+@Table(name="game_outcome",schema = "kdg_tic_tac_toe")
 public class Outcome {
-    private final GameResult result;
-    private final Player winner; // null if draw or none
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Enumerated(EnumType.STRING)
+    private GameResult result;
+    private Player player_outcome; // null if draw or none
 
 
-    public Outcome(GameResult result, Player winner) {
+    public Outcome(GameResult result, Player player_outcome) {
+
         this.result = result;
-        this.winner = winner;
+        this.player_outcome = player_outcome;
+    }
+
+    public Outcome() {
+
     }
 
 
-    public GameResult getResult() { return result; }
-    public Player getWinner() { return winner; }
+
+    public GameResult getResult() {
+        return result;
+    }
+
+    public Player getPlayer_outcome() {
+        return player_outcome;
+    }
 }

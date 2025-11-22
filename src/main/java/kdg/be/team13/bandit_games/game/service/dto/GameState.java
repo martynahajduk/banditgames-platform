@@ -1,48 +1,38 @@
 package kdg.be.team13.bandit_games.game.service.dto;
 
-import kdg.be.team13.bandit_games.game.domain.Cell;
-import kdg.be.team13.bandit_games.game.domain.Game;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import kdg.be.team13.bandit_games.game.domain.GameSession;
 import kdg.be.team13.bandit_games.game.domain.Move;
+import kdg.be.team13.bandit_games.game.service.BoardConverter;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public record GameState(
         List<List<String>> board,
+
+        @JsonProperty("current_player")  // Map snake_case from Python
         String currentPlayer,
+
+        @JsonProperty("legal_moves")      // Map snake_case from Python
         List<MoveDTO> legalMoves,
-        String gameStatus
+
+        @JsonProperty("game_status")      // Map snake_case from Python
+        String gameStatus,
+
+        OutcomeDTO outcome
 ) {
 
-    public static GameState from(final Game game, final List<Move> legalMoves) {
+    public static GameState from(final GameSession gameSession, final List<Move> legalMoves) {
         return new GameState(
-                convertBoard(game.getBoard().getBoard()),
-                game.getCurrentPlayer().name(),
+                BoardConverter.to2d(gameSession.getBoard()),
+                gameSession.getCurrentPlayer().getMark().name(),
                 legalMoves.stream().map(move -> MoveDTO.from(move.getRow(), move.getCol())).toList(),
-                game.getStatus().name()
+                gameSession.getStatus().name(),
+                OutcomeDTO.from(gameSession.getOutcomes())
         );
     }
 
-    private static List<List<String>> convertBoard(List<Cell> cells) {
-        List<List<String>> board = new ArrayList<>();
 
-        // Convert flat list to 3x3 grid
-        for (int row = 0; row < 3; row++) {
-            List<String> rowData = new ArrayList<>();
-            for (int col = 0; col < 3; col++) {
-                int index = row * 3 + col;
-                Cell cell = cells.get(index);
 
-                String value = switch (cell.getValue()) {
-                    case X -> "X";
-                    case O -> "O";
-                    case EMPTY -> "";
-                };
-                rowData.add(value);
-            }
-            board.add(rowData);
-        }
 
-        return board;
-    }
 }

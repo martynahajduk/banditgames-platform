@@ -8,19 +8,21 @@ import org.springframework.web.client.RestTemplate;
 @Component
 public class GameEngineImpl implements GameEngine {
     private final RestTemplate rest = new RestTemplate();
-    private static final String ENGINE_URL = "http://localhost:8000/api/engine/move";
+    private static final String ENGINE_URL = "http://localhost:8000/api/game/move";
 
     @Override
     public GameState applyMove(GameState state, MoveDTO move) {
 
-        EngineApplyMoveRequest request = new EngineApplyMoveRequest(state, move);
+        EngineApplyMoveRequest request = new EngineApplyMoveRequest(
+                state.board(),
+                state.currentPlayer(),
+                move);
 
-        EngineGameResponse response = rest.postForObject(
+
+        return rest.postForObject(
                 ENGINE_URL,
                 request,
-                EngineGameResponse.class
+                GameState.class
         );
-
-        return response.state();
     }
 }
