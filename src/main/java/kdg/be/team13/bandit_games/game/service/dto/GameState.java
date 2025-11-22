@@ -17,7 +17,9 @@ public record GameState(
         List<MoveDTO> legalMoves,
 
         @JsonProperty("game_status")      // Map snake_case from Python
-        String gameStatus
+        String gameStatus,
+
+        OutcomeDTO outcome
 ) {
 
     public static GameState from(final GameSession gameSession, final List<Move> legalMoves) {
@@ -25,7 +27,8 @@ public record GameState(
                 BoardConverter.to2d(gameSession.getBoard()),
                 gameSession.getCurrentPlayer().getMark().name(),
                 legalMoves.stream().map(move -> MoveDTO.from(move.getRow(), move.getCol())).toList(),
-                gameSession.getStatus().name()
+                gameSession.getStatus().name(),
+                OutcomeDTO.from(gameSession.getOutcomes())
         );
     }
 

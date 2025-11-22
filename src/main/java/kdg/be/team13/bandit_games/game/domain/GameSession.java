@@ -17,8 +17,9 @@ public class GameSession {
     @Embedded
     private Board board;
 
-    @Embedded
+   @Embedded
     private Player currentPlayer;
+
 
     @ElementCollection()
     @CollectionTable(name = "session_players",schema = "kdg_tic_tac_toe", joinColumns = @JoinColumn(name = "game_id"))
@@ -27,15 +28,14 @@ public class GameSession {
     @Enumerated(EnumType.STRING)
     private GameStatus status;
 
-    @Transient
-    private Outcome outcome;
+
+
+    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(name = "game_session_id")
+    private List<Outcome> outcomes = new ArrayList<>();
 
     @Transient
     private int moveNumber;
-
-
-
-
 
 
     public GameSession(GameStatus status, Board board, List<Player> players, Player currentPlayer) {
@@ -64,9 +64,7 @@ public class GameSession {
         return status;
     }
 
-    public Outcome getOutcome() {
-        return outcome;
-    }
+
 
     public int getMoveNumber() {
         return moveNumber;
@@ -86,8 +84,12 @@ public class GameSession {
         this.status = status;
     }
 
-    public void setOutcome(Outcome outcome) {
-        this.outcome = outcome;
+    public List<Outcome> getOutcomes() {
+        return outcomes;
+    }
+
+    public void setOutcomes(List<Outcome> outcomes) {
+        this.outcomes = outcomes;
     }
 
     public void setMoveNumber(int moveNumber) {
