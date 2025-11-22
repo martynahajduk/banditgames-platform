@@ -1,11 +1,14 @@
 package kdg.be.team13.bandit_games.game.domain;
 
 import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "games", schema = "kdg_tic_tac_toe")
-public class Game {
+@Table(name = "game_session", schema = "kdg_tic_tac_toe")
+public class GameSession {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -14,8 +17,12 @@ public class Game {
     @Embedded
     private Board board;
 
-    @Enumerated(EnumType.STRING)
+    @Embedded
     private Player currentPlayer;
+
+    @ElementCollection()
+    @CollectionTable(name = "session_players",schema = "kdg_tic_tac_toe", joinColumns = @JoinColumn(name = "game_id"))
+    private List<Player> players = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     private GameStatus status;
@@ -26,21 +33,22 @@ public class Game {
     @Transient
     private int moveNumber;
 
-    protected Game() {}
 
-    public Game(Board board, Player currentPlayer, GameStatus status, Outcome outcome, int moveNumber) {
-        this.board = board;
-        this.currentPlayer = currentPlayer;
+
+
+
+
+    public GameSession(GameStatus status, Board board, List<Player> players, Player currentPlayer) {
         this.status = status;
-        this.outcome = outcome;
-        this.moveNumber = moveNumber;
+        this.board = board;
+        this.players = players;
+        this.currentPlayer = currentPlayer;
     }
 
-    public Game(Board board, Player currentPlayer, GameStatus status) {
-        this.board = board;
-        this.currentPlayer = currentPlayer;
-        this.status = status;
+    public GameSession() {
+
     }
+
 
     public UUID getId() {
         return id;
@@ -50,9 +58,7 @@ public class Game {
         return board;
     }
 
-    public Player getCurrentPlayer() {
-        return currentPlayer;
-    }
+
 
     public GameStatus getStatus() {
         return status;
@@ -74,9 +80,7 @@ public class Game {
         this.id = id;
     }
 
-    public void setCurrentPlayer(Player currentPlayer) {
-        this.currentPlayer = currentPlayer;
-    }
+
 
     public void setStatus(GameStatus status) {
         this.status = status;
@@ -88,5 +92,21 @@ public class Game {
 
     public void setMoveNumber(int moveNumber) {
         this.moveNumber = moveNumber;
+    }
+
+    public Player getCurrentPlayer() {
+        return currentPlayer;
+    }
+
+    public List<Player> getPlayers() {
+        return players;
+    }
+
+    public void setPlayers(List<Player> players) {
+        this.players = players;
+    }
+
+    public void setCurrentPlayer(Player currentPlayer) {
+        this.currentPlayer = currentPlayer;
     }
 }

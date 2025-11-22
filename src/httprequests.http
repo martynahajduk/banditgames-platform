@@ -1,10 +1,10 @@
-POST http://localhost:8080/api/tictactoe/4eded556-9d68-453f-83da-b3dd66cf9413/move
+POST http://localhost:8080/api/tictactoe/6e68269a-0a00-453a-8389-91fd919c3024/move
 Content-Type: application/json
 Accept: application/json
 
 {
-  "row": 0,
-  "col": 1
+  "row": 2,
+  "col": 2
 }
 
 ###

@@ -25,8 +25,18 @@ public class GameService {
 
     public void startGame() {
         Board board = new Board();
-        Game game = new Game(board, Player.X, GameStatus.IN_PROGRESS);
-        repository.save(game);
+        Player player1 = new Player();
+        player1.setMark(Mark.X);
+        Player player2 = new Player();
+        player2.setMark(Mark.O);
+        List<Player> players = new ArrayList<>();
+        player1.setPlayerId(UUID.randomUUID());
+        player2.setPlayerId(UUID.randomUUID());
+
+        players.add(player1);
+        players.add(player2);
+        GameSession gameSession = new GameSession(GameStatus.IN_PROGRESS,board,players,player1);
+        repository.save(gameSession);
     }
 
     /**
@@ -34,32 +44,39 @@ public class GameService {
      * for the given game id.
      */
     public GameState makeMove(UUID gameId, int row, int col) {
-        Game game = repository.findById(gameId)
+        GameSession gameSession = repository.findById(gameId)
                 .orElseThrow(() -> new GameNotFoundException("Game with id: " + gameId + " not found!"));
 
-        Player currentPlayer = game.getCurrentPlayer();
-        List<Move> legalMoves = getLegalMoves(game.getBoard(), currentPlayer);
+        Player currentPlayer = gameSession.getCurrentPlayer();
+        List<Move> legalMoves = getLegalMoves(gameSession.getBoard(), currentPlayer);
 
         // 1. Build GameState DTO for Python
-        GameState state = GameState.from(game, legalMoves);
+        GameState state = GameState.from(gameSession, legalMoves);
 
         GameState updatedState = gameEngine
                 .applyMove(state, MoveDTO.from(row, col));
 
         Board board = BoardConverter.from2d(updatedState.board());
-        game.setBoard(board);
+        gameSession.setBoard(board);
 
         // Update current player based on Python response
-        game.setCurrentPlayer(Player.valueOf(updatedState.currentPlayer()));
+        Mark nextTurn = Mark.valueOf(updatedState.currentPlayer());  // "X" or "O"
+
+        Player nextPlayer = gameSession.getPlayers().stream()
+                .filter(p -> p.getMark() == nextTurn)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Player with mark " + nextTurn + " not found"));
+
+        gameSession.setCurrentPlayer(nextPlayer);
 
 
         // Update game status
         GameStatus status = "FINISHED".equals(updatedState.gameStatus())
                 ? GameStatus.FINISHED
                 : GameStatus.IN_PROGRESS;
-        game.setStatus(status);
+        gameSession.setStatus(status);
 
-        repository.save(game);
+        repository.save(gameSession);
 
         return updatedState;
     }

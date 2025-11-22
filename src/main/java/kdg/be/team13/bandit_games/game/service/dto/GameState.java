@@ -1,7 +1,7 @@
 package kdg.be.team13.bandit_games.game.service.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import kdg.be.team13.bandit_games.game.domain.Game;
+import kdg.be.team13.bandit_games.game.domain.GameSession;
 import kdg.be.team13.bandit_games.game.domain.Move;
 import kdg.be.team13.bandit_games.game.service.BoardConverter;
 
@@ -20,12 +20,12 @@ public record GameState(
         String gameStatus
 ) {
 
-    public static GameState from(final Game game, final List<Move> legalMoves) {
+    public static GameState from(final GameSession gameSession, final List<Move> legalMoves) {
         return new GameState(
-                BoardConverter.to2d(game.getBoard()),
-                game.getCurrentPlayer().name(),
+                BoardConverter.to2d(gameSession.getBoard()),
+                gameSession.getCurrentPlayer().getMark().name(),
                 legalMoves.stream().map(move -> MoveDTO.from(move.getRow(), move.getCol())).toList(),
-                game.getStatus().name()
+                gameSession.getStatus().name()
         );
     }
 
