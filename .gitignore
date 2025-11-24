@@ -6,6 +6,7 @@ build/
 !**/src/test/**/build/
 
 infrastructure/idp_mysql_data/**
+infrastructure/idp_mysql_data_bandit/**
 infrastructure/init-scripts/**
 infrastructure/postgresql/**
 infrastructure/rabbitmq/**
