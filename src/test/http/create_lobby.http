@@ -1,0 +1,8 @@
+### Create a lobby
+POST http://localhost:8080/lobbies
+Content-Type: application/json
+
+{
+  "gameId": "c20e8102-bef1-404a-9bc8-9d7b5b4fc450",
+  "hostId": "c20e8102-bef1-404a-9bc8-9d7b5b4fc450"
+}

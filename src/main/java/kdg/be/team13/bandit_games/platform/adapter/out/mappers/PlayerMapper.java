@@ -1,5 +1,6 @@
-package kdg.be.team13.bandit_games.platform.adapter.out;
+package kdg.be.team13.bandit_games.platform.adapter.out.mappers;
 
+import kdg.be.team13.bandit_games.platform.adapter.out.entities.PlayerJpaEntity;
 import kdg.be.team13.bandit_games.platform.domain.AchievementId;
 import kdg.be.team13.bandit_games.platform.domain.GameId;
 import kdg.be.team13.bandit_games.platform.domain.Player;

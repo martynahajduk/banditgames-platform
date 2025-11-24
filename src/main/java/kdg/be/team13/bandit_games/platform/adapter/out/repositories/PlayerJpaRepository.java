@@ -1,6 +1,7 @@
-package kdg.be.team13.bandit_games.platform.adapter.out;
+package kdg.be.team13.bandit_games.platform.adapter.out.repositories;
 
 
+import kdg.be.team13.bandit_games.platform.adapter.out.entities.PlayerJpaEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
