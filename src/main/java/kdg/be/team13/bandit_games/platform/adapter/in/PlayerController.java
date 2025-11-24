@@ -4,20 +4,21 @@ import kdg.be.team13.bandit_games.platform.adapter.in.requests.SendFriendRequest
 import kdg.be.team13.bandit_games.platform.adapter.in.responses.PendingInvitationDto;
 import kdg.be.team13.bandit_games.platform.adapter.in.responses.PlayerDto;
 import kdg.be.team13.bandit_games.platform.domain.Player;
-import kdg.be.team13.bandit_games.platform.port.in.commands.AcceptFriendRequestCommand;
-import kdg.be.team13.bandit_games.platform.port.in.commands.RejectFriendRequestCommand;
-import kdg.be.team13.bandit_games.platform.port.in.commands.RemoveFriendCommand;
-import kdg.be.team13.bandit_games.platform.port.in.commands.SendFriendRequestCommand;
+import kdg.be.team13.bandit_games.platform.port.in.commands.*;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetFriendsQuery;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetPendingInvitationsQuery;
 import kdg.be.team13.bandit_games.platform.port.in.queries.SearchPlayersQuery;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/players")
@@ -32,11 +33,12 @@ public class PlayerController {
     private final GetFriendsUseCase getFriendsUseCase;
     private final RejectFriendRequestUseCase rejectFriendRequestUseCase;
     private final RemoveFriendUseCase removeFriendUseCase;
+    private final RegisterUserUseCase registerUserUseCase;
 
     public PlayerController(SearchPlayersUseCase searchPlayersUseCase, SendFriendRequestUseCase sendFriendRequestUseCase,
                             AcceptFriendRequestUseCase acceptFriendRequestUseCase, GetPendingInvitationsUseCase getPendingInvitationsUseCase,
                             GetFriendsUseCase getFriendsUseCase, RejectFriendRequestUseCase rejectFriendRequestUseCase,
-                            RemoveFriendUseCase removeFriendUseCase) {
+                            RemoveFriendUseCase removeFriendUseCase, RegisterUserUseCase registerUserUseCase) {
         this.searchPlayersUseCase = searchPlayersUseCase;
         this.sendFriendRequestUseCase = sendFriendRequestUseCase;
         this.acceptFriendRequestUseCase = acceptFriendRequestUseCase;
@@ -44,6 +46,21 @@ public class PlayerController {
         this.getFriendsUseCase = getFriendsUseCase;
         this.rejectFriendRequestUseCase = rejectFriendRequestUseCase;
         this.removeFriendUseCase = removeFriendUseCase;
+        this.registerUserUseCase = registerUserUseCase;
+    }
+
+
+    @PostMapping
+    public ResponseEntity<Void> register(@AuthenticationPrincipal Jwt jwt){
+        final RegisterUserCommand command = new RegisterUserCommand(UUID.fromString(jwt.getSubject()),
+                jwt.getClaimAsString("given_name"),
+                jwt.getClaimAsString("family_name"),
+                jwt.getClaimAsString("email")
+        ) ;
+
+        this.registerUserUseCase.register(command);
+
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @GetMapping("/search")
