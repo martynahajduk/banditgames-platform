@@ -1,5 +1,7 @@
-package kdg.be.team13.bandit_games.platform.adapter.out;
+package kdg.be.team13.bandit_games.platform.adapter.out.mappers;
 
+import kdg.be.team13.bandit_games.platform.adapter.out.entities.AchievementJpaEntity;
+import kdg.be.team13.bandit_games.platform.adapter.out.entities.GameJpaEntity;
 import kdg.be.team13.bandit_games.platform.domain.Achievement;
 import kdg.be.team13.bandit_games.platform.domain.AchievementId;
 import kdg.be.team13.bandit_games.platform.domain.Game;
@@ -8,7 +10,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Component

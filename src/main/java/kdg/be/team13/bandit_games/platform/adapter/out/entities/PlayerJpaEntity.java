@@ -1,4 +1,4 @@
-package kdg.be.team13.bandit_games.platform.adapter.out;
+package kdg.be.team13.bandit_games.platform.adapter.out.entities;
 
 import jakarta.persistence.*;
 
