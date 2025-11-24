@@ -1,13 +1,17 @@
 package kdg.be.team13.bandit_games.platform.adapter.out;
 
 import kdg.be.team13.bandit_games.platform.domain.Game;
+import kdg.be.team13.bandit_games.platform.domain.GameId;
+import kdg.be.team13.bandit_games.platform.port.out.LoadGamePort;
 import kdg.be.team13.bandit_games.platform.port.out.SaveGamePort;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 
 @Component
-public class GameJpaAdapter implements SaveGamePort {
+public class GameJpaAdapter implements SaveGamePort,
+        LoadGamePort {
 
     private final GameJpaRepository repository;
     private final GameMapper mapper;
@@ -21,5 +25,18 @@ public class GameJpaAdapter implements SaveGamePort {
     public void save(Game game) {
         GameJpaEntity entity = mapper.toJpa(game);
         repository.save(entity);
+    }
+
+    @Override
+    public Optional<Game> loadById(GameId id) {
+        return repository.findById(id.uuid())
+                .map(mapper::toDomain);
+    }
+
+    @Override
+    public List<Game> loadAll() {
+        return repository.findAll().stream()
+                .map(mapper::toDomain)
+                .toList();
     }
 }

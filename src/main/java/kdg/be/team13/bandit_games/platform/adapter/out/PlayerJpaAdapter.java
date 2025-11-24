@@ -5,9 +5,9 @@ import kdg.be.team13.bandit_games.platform.domain.PlayerId;
 import kdg.be.team13.bandit_games.platform.port.out.LoadPlayerPort;
 import kdg.be.team13.bandit_games.platform.port.out.SavePlayerPort;
 import org.springframework.stereotype.Component;
-
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Component
@@ -29,8 +29,8 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
     }
 
     @Override
-    public Optional<Player> loadPlayer(PlayerId playerId) {
-        return repository.findById(playerId.value())
+    public Optional<Player> loadPlayer(UUID playerId) {
+        return repository.findById(playerId)
                 .map(mapper::toDomain);
     }
 

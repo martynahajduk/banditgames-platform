@@ -1,11 +1,6 @@
 package kdg.be.team13.bandit_games.game.service;
 
-import kdg.be.team13.bandit_games.game.domain.Board;
-import kdg.be.team13.bandit_games.game.domain.Cell;
-import kdg.be.team13.bandit_games.game.domain.Game;
-import kdg.be.team13.bandit_games.game.domain.Mark;
-import kdg.be.team13.bandit_games.game.domain.Move;
-import kdg.be.team13.bandit_games.game.domain.Player;
+import kdg.be.team13.bandit_games.game.domain.*;
 import kdg.be.team13.bandit_games.game.exceptions.GameNotFoundException;
 import kdg.be.team13.bandit_games.game.repository.TicTacToeRepository;
 import kdg.be.team13.bandit_games.game.service.dto.GameState;
@@ -27,45 +22,137 @@ public class GameService {
         this.gameEngine = gameEngine;
     }
 
+
+    public void startGame() {
+        Board board = new Board();
+
+        Player player1 = new Player();
+        player1.setMark(Mark.X);
+        player1.setPlayerId(UUID.randomUUID());
+
+        Player player2 = new Player();
+        player2.setMark(Mark.O);
+        player2.setPlayerId(UUID.randomUUID());
+
+        /*
+            currently I am making dummy players,
+            later it will be received from the event
+            we get when we create a lobby
+        */
+
+        List<Player> players = new ArrayList<>();
+        players.add(player1);
+        players.add(player2);
+
+        GameSession gameSession = new GameSession(GameStatus.IN_PROGRESS,board,players,player1);
+        repository.save(gameSession);
+    }
+
     /**
      * Returns the current game state (board + currentPlayer + legal moves)
      * for the given game id.
      */
-    public void makeMove(UUID gameId, int col, int row) {
-        Game game = repository.findById(gameId)
-                .orElseThrow(() -> new GameNotFoundException("Game with id: " + gameId + " not found!"));
+    public GameState makeMove(UUID gameId, int row, int col) {
 
-        Player currentPlayer = game.getCurrentPlayer();
+        GameSession gameSession = repository.findById(gameId)
+                .orElseThrow(() -> new GameNotFoundException("Game " + gameId + " not found"));
 
-        List<Move> legalMoves = getLegalMoves(currentPlayer, game.getBoard());
+        // Check if game is already finished
+        if (gameSession.getStatus() == GameStatus.FINISHED) {
+            throw new IllegalStateException("Game is already finished");
+        }
 
-        GameState updatedState = gameEngine
-                .applyMove(GameState.from(game, legalMoves), MoveDTO.from(col, row));
+        // 1. Build game state for Python
+        List<Move> legalMoves = getLegalMoves(gameSession.getBoard(), gameSession.getCurrentPlayer());
+        GameState state = GameState.from(gameSession, legalMoves);
 
-        System.out.println(updatedState + "idk");
+        // 2. Call Python engine
+        GameState updatedState = gameEngine.applyMove(state, MoveDTO.from(row, col));
+
+        // 3. Apply changes (clean helper method)
+        applyUpdatedState(gameSession, updatedState);
+
+        repository.save(gameSession);
+
+        return updatedState;
     }
 
-//    private void updateGameState(Game game, GameState gameState) {
-//
-//    }
 
-    /**
-     * Computes all legal moves for the given player on the given board.
-     * A legal move is any EMPTY cell on the 3x3 grid.
-     */
-    private List<Move> getLegalMoves(Player currentPlayer, Board board) {
-        List<Cell> grid = board.getBoard();
-        List<Move> moves = new ArrayList<>();
+    /// helper methods so the makemove method isn't as long as my prog6 frontend code
+    private void applyUpdatedState(GameSession session, GameState updated) {
+        updateBoard(session, updated);
+        updateCurrentPlayer(session, updated);
+        updateStatus(session, updated);
+        updateOutcome(session, updated);
+    }
 
-        for (int i = 0; i < grid.size(); i++) {
-            Cell cell = grid.get(i);
-            if (cell.getValue() == Mark.EMPTY) {
-                // Convert linear index to row/col
-                int row = cell.getRow();
-                int col = cell.getCol();
-                moves.add(new Move(col, row, currentPlayer));
+    private void updateBoard(GameSession session, GameState updated) {
+        Board board = BoardConverter.from2d(updated.board());
+        session.setBoard(board);
+    }
+
+    private void updateCurrentPlayer(GameSession session, GameState updated) {
+        Mark next = Mark.valueOf(updated.currentPlayer());
+
+        Player nextPlayer = session.getPlayers().stream()
+                .filter(p -> p.getMark() == next)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Player with mark " + next + " not found"));
+
+        session.setCurrentPlayer(nextPlayer);
+    }
+
+    private void updateStatus(GameSession session, GameState updated) {
+        if ("FINISHED".equals(updated.gameStatus())) {
+            session.setStatus(GameStatus.FINISHED);
+        } else {
+            session.setStatus(GameStatus.IN_PROGRESS);
+        }
+    }
+
+    private void updateOutcome(GameSession session, GameState updated) {
+        if (updated.outcome() == null || "NONE".equals(updated.outcome().result())) {
+            session.setOutcomes(new ArrayList<>());
+            return;
+        }
+
+        String result = updated.outcome().result();
+        String winnerMark = updated.outcome().winner();
+
+        List<Outcome> outcomes = new ArrayList<>();
+
+        if ("WIN".equals(result)) {
+            // Create outcome for winner
+            Player winner = session.getPlayers().stream()
+                    .filter(p -> p.getMark().name().equals(winnerMark))
+                    .findFirst().orElseThrow();
+            outcomes.add(new Outcome(GameResult.WIN,winner));
+
+            // Create outcome for loser
+            Player loser = session.getPlayers().stream()
+                    .filter(p -> !p.getMark().name().equals(winnerMark))
+                    .findFirst().orElseThrow();
+            outcomes.add(new Outcome(GameResult.LOSS,loser));
+
+        } else if ("DRAW".equals(result)) {
+            // Both players get DRAW
+            for (Player player : session.getPlayers()) {
+                outcomes.add(new Outcome(GameResult.DRAW,player));
             }
         }
-        return moves;
+
+        session.setOutcomes(outcomes);
+    }
+
+    private List<Move> getLegalMoves(Board board, Player currentPlayer) {
+        List<Move> legalMoves = new ArrayList<>();
+
+        for (Cell cell : board.getBoard()) {
+            if (cell.getValue() == Mark.EMPTY) {
+                legalMoves.add(new Move(cell.getRow(), cell.getCol(), currentPlayer));
+            }
+        }
+
+        return legalMoves;
     }
 }

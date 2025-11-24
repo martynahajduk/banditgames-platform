@@ -2,6 +2,7 @@ package kdg.be.team13.bandit_games.platform.domain;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class Player {
     private final PlayerId id;
@@ -10,8 +11,8 @@ public class Player {
     private String username;
     private List<GameId> favouriteGames = new ArrayList<>();
     private List<AchievementId> favouriteAchievements = new ArrayList<>();
-    private List<PlayerId> friends = new ArrayList<>();
-    private List<PlayerId> pendingInvitations = new ArrayList<>();
+    private List<UUID> friends = new ArrayList<>();
+    private List<UUID> pendingInvitations = new ArrayList<>();
 
     public Player(PlayerId id, String username, String surname, String name) {
         this.id = id;
@@ -25,20 +26,20 @@ public class Player {
     }
 
     public void sendFriendRequest(Player targetPlayer) {
-        if (targetPlayer.id.equals(this.id)) {
+        if (targetPlayer.id.value().equals(this.id.value())) {
             throw new IllegalArgumentException("Cannot send friend request to yourself");
         }
-        if (this.friends.contains(targetPlayer.id)) {
+        if (this.friends.contains(targetPlayer.id.value())) {
             throw new IllegalArgumentException("Already friends with this player");
         }
-        if (targetPlayer.pendingInvitations.contains(this.id)) {
-            throw new IllegalArgumentException("Friend request already sent");
+        if (targetPlayer.pendingInvitations.contains(this.id.value())) {
+            throw new IllegalArgumentException("Friend request already sent and pending!");
         }
-        targetPlayer.pendingInvitations.add(this.id);
+        targetPlayer.pendingInvitations.add(this.id.value());
     }
 
-    public void acceptFriendRequest(PlayerId senderId) {
-        if (!this.pendingInvitations.contains(senderId)) {
+    public void acceptFriendRequest(UUID senderId) {
+        if (!this.pendingInvitations.contains(senderId)){
             throw new IllegalArgumentException("No pending invitation from this player");
         }
         this.pendingInvitations.remove(senderId);
@@ -47,7 +48,7 @@ public class Player {
         }
     }
 
-    public void declineFriendRequest(PlayerId senderId) {
+    public void declineFriendRequest(UUID senderId) {
         if (!this.pendingInvitations.contains(senderId)) {
             throw new IllegalArgumentException("No pending invitation from this player");
         }
@@ -55,8 +56,8 @@ public class Player {
         this.pendingInvitations.remove(senderId);
     }
 
-    public void addFriend(PlayerId friendId) {
-        if (friendId.equals(this.id)){
+    public void addFriend(UUID friendId) {
+        if (friendId.equals(this.id.value())){
             throw new IllegalArgumentException("Cannot add yourself as friend");
         }
         if (friends.contains(friendId)) {
@@ -65,14 +66,15 @@ public class Player {
         friends.add(friendId);
     }
 
-    public void removeFriend(PlayerId friendId) {
+    public void removeFriend(UUID friendId) {
         if (!friends.contains(friendId)) {
             throw new IllegalArgumentException("Not friends with this player");
         }
         friends.remove(friendId);
     }
 
-    public boolean isFriendsWith(PlayerId friendId) {
+
+    public boolean isFriendsWith(UUID friendId) {
         return friends.contains(friendId);
     }
 
@@ -104,11 +106,11 @@ public class Player {
         return favouriteAchievements;
     }
 
-    public List<PlayerId> getFriends() {
+    public List<UUID> getFriends() {
         return friends;
     }
 
-    public List<PlayerId> getPendingInvitations() {
+    public List<UUID> getPendingInvitations() {
         return pendingInvitations;
     }
 }

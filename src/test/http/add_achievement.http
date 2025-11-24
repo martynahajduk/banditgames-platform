@@ -1,0 +1,10 @@
+@gameId=6fa253a6-d9c3-49b2-ab5e-fae18a88ebba
+
+### Add achievement
+POST http://localhost:8080/games/{{gameId}}/achievements
+Content-Type: application/json
+
+{
+  "name": "Win your first match",
+  "description": "Awarded after your first victory."
+}

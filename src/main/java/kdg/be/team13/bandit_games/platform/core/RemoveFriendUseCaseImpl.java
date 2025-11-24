@@ -2,13 +2,11 @@ package kdg.be.team13.bandit_games.platform.core;
 
 import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.platform.domain.Player;
-import kdg.be.team13.bandit_games.platform.domain.PlayerId;
-import kdg.be.team13.bandit_games.platform.port.in.RemoveFriendCommand;
-import kdg.be.team13.bandit_games.platform.port.in.RemoveFriendUseCase;
+import kdg.be.team13.bandit_games.platform.port.in.commands.RemoveFriendCommand;
+import kdg.be.team13.bandit_games.platform.port.in.useCases.RemoveFriendUseCase;
 import kdg.be.team13.bandit_games.platform.port.out.LoadPlayerPort;
 import kdg.be.team13.bandit_games.platform.port.out.SavePlayerPort;
 import org.springframework.stereotype.Service;
-
 
 @Service
 @Transactional
@@ -23,23 +21,22 @@ public class RemoveFriendUseCaseImpl implements RemoveFriendUseCase {
 
     @Override
     public void removeFriend(RemoveFriendCommand command) {
-        PlayerId playerId = PlayerId.of(command.playerId());
-        PlayerId friendId = PlayerId.of(command.friendId());
 
-        Player player = loadPlayerPort.loadPlayer(playerId)
+        Player player = loadPlayerPort.loadPlayer(command.playerId())
                 .orElseThrow(() -> new IllegalArgumentException("Player not found: " + command.playerId()));
 
-        Player friend = loadPlayerPort.loadPlayer(friendId)
+        Player friend = loadPlayerPort.loadPlayer(command.friendId())
                 .orElseThrow(() -> new IllegalArgumentException("Friend not found: " + command.friendId()));
 
-        if (!player.isFriendsWith(friendId)) {
+        if (!player.isFriendsWith(command.friendId())) {
             throw new IllegalArgumentException("Players are not friends");
         }
 
-        player.removeFriend(friendId);
-        friend.removeFriend(playerId);
+        player.removeFriend(command.friendId());
+        friend.removeFriend(command.playerId());
 
         savePlayerPort.save(player);
         savePlayerPort.save(friend);
     }
 }
+
