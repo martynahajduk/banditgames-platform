@@ -1,6 +1,6 @@
 CREATE SCHEMA IF NOT EXISTS kdg_platform;
 CREATE SCHEMA IF NOT EXISTS kdg_tic_tac_toe;
-
+CREATE SCHEMA IF NOT EXISTS logging;
 
 CREATE TABLE IF NOT EXISTS kdg_platform.games (
                        id UUID PRIMARY KEY,
