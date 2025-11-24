@@ -4,6 +4,8 @@ import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 
@@ -15,13 +17,19 @@ public class Player {
     @Enumerated(EnumType.STRING)
     private Mark mark;
 
+    protected Player() {}
+
     public Player(UUID playerId, Mark mark) {
-        this.playerId = playerId;
+        this.playerId = playerId;   // null → AI
         this.mark = mark;
     }
 
-    public Player() {
+    public boolean isAI() {
+        return playerId == null;
+    }
 
+    public static Player ai(Mark mark) {
+        return new Player(null, mark);
     }
 
     public UUID getPlayerId() {
