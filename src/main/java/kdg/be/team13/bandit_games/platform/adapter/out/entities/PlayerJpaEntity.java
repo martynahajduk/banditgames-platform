@@ -12,9 +12,6 @@ public class PlayerJpaEntity {
     @Id
     private UUID id;
 
-    @Column(name = "external_id", unique = true, nullable = false)
-    private String externalId;
-
     @Column(nullable = false)
     private String name;
 
@@ -83,13 +80,6 @@ public class PlayerJpaEntity {
         return name;
     }
 
-    public String getExternalId() {
-        return externalId;
-    }
-
-    public void setExternalId(String externalId) {
-        this.externalId = externalId;
-    }
 
     public void setName(String name) {
         this.name = name;

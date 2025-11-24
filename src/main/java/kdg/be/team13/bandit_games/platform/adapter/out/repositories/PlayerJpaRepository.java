@@ -14,7 +14,4 @@ public interface PlayerJpaRepository extends JpaRepository<PlayerJpaEntity, UUID
     @Query("SELECT p FROM PlayerJpaEntity p WHERE LOWER(p.username) LIKE LOWER(CONCAT('%', :username, '%'))")
     List<PlayerJpaEntity> findByUsernameLike(@Param("username") String username);
 
-    
-    Optional<PlayerJpaEntity> findByExternalId(String externalId);
-
 }

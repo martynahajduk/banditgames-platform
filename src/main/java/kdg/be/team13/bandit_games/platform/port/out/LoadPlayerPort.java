@@ -9,5 +9,4 @@ import java.util.UUID;
 public interface LoadPlayerPort {
     List<Player> loadPlayersByUsername(String username);
     Optional<Player> loadPlayer(UUID playerId);
-    Optional<Player> findByExternal(ExternalReference external);
 }

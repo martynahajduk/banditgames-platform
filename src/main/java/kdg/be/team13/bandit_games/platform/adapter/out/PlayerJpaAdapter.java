@@ -38,11 +38,6 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
     }
 
     @Override
-    public Optional<Player> findByExternal(ExternalReference external) {
-        return repository.findByExternalId(external.id().toString()).map(mapper::toDomain);
-    }
-
-    @Override
     public void save(Player player) {
         PlayerJpaEntity entity = mapper.toEntity(player);
         repository.save(entity);
