@@ -31,28 +31,11 @@ services:
       - ./rabbitmq/data/:/var/lib/rabbitmq/
       - ./rabbitmq/log/:/var/log/rabbitmq/
 
-  delivery_service:
-    image: registry.gitlab.com/kdg-ti/programming6/material/2025-2026/delivery-service
-    restart: unless-stopped
-    environment:
-      SPRING_PROFILES_ACTIVE: 'docker'
-      SPRING_RABBITMQ_HOST: 'app_rabbitmq'
-      SPRING_RABBITMQ_USERNAME: 'user'
-      SPRING_RABBITMQ_PASSWORD: 'password'
-      TZ: "Europe/Brussels"
-    depends_on:
-      - app_rabbitmq
-    pull_policy: always
-    ports:
-      - "8095:8095"
-    networks:
-      - backend
-
   idp_mysql:
     image: mysql:9.0.1
     restart: unless-stopped
     volumes:
-      - ./idp_mysql_data:/var/lib/mysql
+      - ./idp_mysql_data_bandit:/var/lib/mysql
     environment:
       MYSQL_ROOT_PASSWORD: 'root'
       MYSQL_DATABASE: 'keycloak'
