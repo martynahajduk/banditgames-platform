@@ -12,15 +12,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class CreateLobbyUseCaseImpl implements CreateLobbyUseCase {
     private static final Logger log = LoggerFactory.getLogger(CreateLobbyUseCaseImpl.class);
 
-    private final SaveLobbyPort saveLobbyPort;
+    private final List<SaveLobbyPort> saveLobbyPort;
     private final LoadPlayerPort loadPlayerPort;
     private final LoadGamePort loadGamePort;
 
-    public CreateLobbyUseCaseImpl(SaveLobbyPort saveLobbyPort, LoadPlayerPort loadPlayerPort, LoadGamePort loadGamePort) {
+
+    public CreateLobbyUseCaseImpl(List<SaveLobbyPort> saveLobbyPort, LoadPlayerPort loadPlayerPort, LoadGamePort loadGamePort) {
         this.saveLobbyPort = saveLobbyPort;
         this.loadPlayerPort = loadPlayerPort;
         this.loadGamePort = loadGamePort;
@@ -30,7 +33,7 @@ public class CreateLobbyUseCaseImpl implements CreateLobbyUseCase {
     public Lobby createLobby(CreateLobbyCommand command) {
         log.info("Creating lobby for game {} by host {}", command.gameId(), command.hostId());
 
-        // check ownership
+        //TODO: check ownership
 //        loadPlayerPort.loadPlayer(command.hostId());
 //        loadGamePort.loadById(new GameId(command.gameId()));
 
@@ -39,7 +42,7 @@ public class CreateLobbyUseCaseImpl implements CreateLobbyUseCase {
                 new GameId(command.gameId())
         );
 
-        saveLobbyPort.save(lobby);
+        saveLobbyPort.forEach(port -> port.save(lobby));
         return lobby;
     }
 }
