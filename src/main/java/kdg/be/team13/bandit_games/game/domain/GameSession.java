@@ -29,7 +29,6 @@ public class GameSession {
     private GameStatus status;
 
 
-
     @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "game_session_id")
     private List<Outcome> outcomes = new ArrayList<>();

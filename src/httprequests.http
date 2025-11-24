@@ -1,3 +1,21 @@
+### Get access token with admin user
+
+POST http://localhost:8180/realms/banditgames/protocol/openid-connect/token HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+client_id=backend-client&client_secret=aQxVrGOUhSMr9AvSCg6k8y46gq11bxdR&username=player&password=1234&grant_type=password&scope=openid
+
+//saving the access token
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
+
+###
+
+
+
+
 POST http://localhost:8080/api/tictactoe/a1e9a655-89d5-4fa0-ab96-1e9e69d22b45/move
 Content-Type: application/json
 Accept: application/json
