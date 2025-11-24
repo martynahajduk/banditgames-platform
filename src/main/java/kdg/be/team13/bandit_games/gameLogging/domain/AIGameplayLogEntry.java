@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "ai_gameplay_log")
+@Table(schema="logging", name = "ai_gameplay_log")
 public class AIGameplayLogEntry {
 
     @Id
