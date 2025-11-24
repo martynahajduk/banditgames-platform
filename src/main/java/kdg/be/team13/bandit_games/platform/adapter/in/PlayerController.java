@@ -3,7 +3,10 @@ package kdg.be.team13.bandit_games.platform.adapter.in;
 import kdg.be.team13.bandit_games.platform.adapter.in.requests.SendFriendRequestDto;
 import kdg.be.team13.bandit_games.platform.adapter.in.responses.PendingInvitationDto;
 import kdg.be.team13.bandit_games.platform.adapter.in.responses.PlayerDto;
+import kdg.be.team13.bandit_games.platform.adapter.in.responses.PlayerEnsureResponse;
+import kdg.be.team13.bandit_games.platform.core.PlayerOnLogicUseCaseImpl;
 import kdg.be.team13.bandit_games.platform.domain.Player;
+import kdg.be.team13.bandit_games.platform.port.in.PlayerOnLogicUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.commands.*;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetFriendsQuery;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetPendingInvitationsQuery;
@@ -14,6 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,11 +38,9 @@ public class PlayerController {
     private final RejectFriendRequestUseCase rejectFriendRequestUseCase;
     private final RemoveFriendUseCase removeFriendUseCase;
     private final RegisterUserUseCase registerUserUseCase;
+    private final PlayerOnLogicUseCase playerOnLogicUseCase;
 
-    public PlayerController(SearchPlayersUseCase searchPlayersUseCase, SendFriendRequestUseCase sendFriendRequestUseCase,
-                            AcceptFriendRequestUseCase acceptFriendRequestUseCase, GetPendingInvitationsUseCase getPendingInvitationsUseCase,
-                            GetFriendsUseCase getFriendsUseCase, RejectFriendRequestUseCase rejectFriendRequestUseCase,
-                            RemoveFriendUseCase removeFriendUseCase, RegisterUserUseCase registerUserUseCase) {
+    public PlayerController(SearchPlayersUseCase searchPlayersUseCase, SendFriendRequestUseCase sendFriendRequestUseCase, AcceptFriendRequestUseCase acceptFriendRequestUseCase, GetPendingInvitationsUseCase getPendingInvitationsUseCase, GetFriendsUseCase getFriendsUseCase, RejectFriendRequestUseCase rejectFriendRequestUseCase, RemoveFriendUseCase removeFriendUseCase, RegisterUserUseCase registerUserUseCase, PlayerOnLogicUseCase playerOnLogicUseCase) {
         this.searchPlayersUseCase = searchPlayersUseCase;
         this.sendFriendRequestUseCase = sendFriendRequestUseCase;
         this.acceptFriendRequestUseCase = acceptFriendRequestUseCase;
@@ -47,8 +49,8 @@ public class PlayerController {
         this.rejectFriendRequestUseCase = rejectFriendRequestUseCase;
         this.removeFriendUseCase = removeFriendUseCase;
         this.registerUserUseCase = registerUserUseCase;
+        this.playerOnLogicUseCase = playerOnLogicUseCase;
     }
-
 
     @PostMapping
     public ResponseEntity<Void> register(@AuthenticationPrincipal Jwt jwt){
@@ -61,6 +63,21 @@ public class PlayerController {
         this.registerUserUseCase.register(command);
 
         return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @PostMapping("/me/ensure")
+    public ResponseEntity<PlayerEnsureResponse> ensureOwner(@AuthenticationPrincipal Jwt jwt) {
+        String sub = jwt.getClaimAsString(StandardClaimNames.SUB);
+        String email = jwt.getClaimAsString(StandardClaimNames.EMAIL);
+        if (email == null || email.isEmpty()) {
+            email = jwt.getClaimAsString("preferred_username");
+        }
+
+        var result = playerOnLogicUseCase.ensurePresent("keycloak", sub, email);
+        var body = new PlayerEnsureResponse(
+                result.playerId(), result.username()
+        );
+        return ResponseEntity.ok(body);
     }
 
     @GetMapping("/search")
