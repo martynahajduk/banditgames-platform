@@ -35,10 +35,7 @@ public class PlayerController {
     private final RemoveFriendUseCase removeFriendUseCase;
     private final RegisterUserUseCase registerUserUseCase;
 
-    public PlayerController(SearchPlayersUseCase searchPlayersUseCase, SendFriendRequestUseCase sendFriendRequestUseCase,
-                            AcceptFriendRequestUseCase acceptFriendRequestUseCase, GetPendingInvitationsUseCase getPendingInvitationsUseCase,
-                            GetFriendsUseCase getFriendsUseCase, RejectFriendRequestUseCase rejectFriendRequestUseCase,
-                            RemoveFriendUseCase removeFriendUseCase, RegisterUserUseCase registerUserUseCase) {
+    public PlayerController(SearchPlayersUseCase searchPlayersUseCase, SendFriendRequestUseCase sendFriendRequestUseCase, AcceptFriendRequestUseCase acceptFriendRequestUseCase, GetPendingInvitationsUseCase getPendingInvitationsUseCase, GetFriendsUseCase getFriendsUseCase, RejectFriendRequestUseCase rejectFriendRequestUseCase, RemoveFriendUseCase removeFriendUseCase, RegisterUserUseCase registerUserUseCase) {
         this.searchPlayersUseCase = searchPlayersUseCase;
         this.sendFriendRequestUseCase = sendFriendRequestUseCase;
         this.acceptFriendRequestUseCase = acceptFriendRequestUseCase;
@@ -49,6 +46,9 @@ public class PlayerController {
         this.registerUserUseCase = registerUserUseCase;
     }
 
+    private UUID playerIdFromJwt(Jwt jwt) {
+        return UUID.fromString(jwt.getSubject());
+    }
 
     @PostMapping
     public ResponseEntity<Void> register(@AuthenticationPrincipal Jwt jwt){
@@ -64,7 +64,7 @@ public class PlayerController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<PlayerDto>> searchPlayers(@RequestParam String username) {
+    public ResponseEntity<List<PlayerDto>> searchPlayers(@RequestParam String username, @AuthenticationPrincipal Jwt jwt) {
         SearchPlayersQuery query = new SearchPlayersQuery(username);
 
         List<Player> players = searchPlayersUseCase.search(query);
@@ -74,8 +74,10 @@ public class PlayerController {
                 .toList());
     }
 
-    @GetMapping("/{playerId}/friends/invitations")
-    public ResponseEntity<List<PendingInvitationDto>> getPendingInvitations(@PathVariable String playerId) {
+    @GetMapping("/friends/invitations")
+//    @PreAuthorize("hasAuthority('player')")
+    public ResponseEntity<List<PendingInvitationDto>> getPendingInvitations(@AuthenticationPrincipal Jwt jwt) {
+        UUID playerId = playerIdFromJwt(jwt);
         GetPendingInvitationsQuery query = new GetPendingInvitationsQuery(playerId);
         List<Player> senders = getPendingInvitationsUseCase.getPendingInvitations(query);
 
@@ -84,8 +86,10 @@ public class PlayerController {
                 .toList());
     }
 
-    @GetMapping("/{playerId}/friends")
-    public ResponseEntity<List<PlayerDto>> getFriends(@PathVariable String playerId) {
+    @GetMapping("/friends")
+//    @PreAuthorize("hasAuthority('player')")
+    public ResponseEntity<List<PlayerDto>> getFriends(@AuthenticationPrincipal Jwt jwt) {
+        UUID playerId = playerIdFromJwt(jwt);
         GetFriendsQuery query = new GetFriendsQuery(playerId);
         List<Player> friends = getFriendsUseCase.getFriends(query);
 
@@ -94,42 +98,53 @@ public class PlayerController {
                 .toList());
     }
 
-    @PostMapping("/{senderId}/friends/request")
+    @PostMapping("/friends/request")
+//    @PreAuthorize("hasAuthority('player')")
     public ResponseEntity<Void> sendFriendRequest(
-            @PathVariable String senderId,
+            @AuthenticationPrincipal Jwt jwt,
             @RequestBody SendFriendRequestDto dto
     ) {
+        UUID senderId = playerIdFromJwt(jwt);
+
         final SendFriendRequestCommand command = new SendFriendRequestCommand(senderId, dto.targetUsername());
         sendFriendRequestUseCase.sendFriendRequest(command);
 
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping("/{receiverId}/friends/accept/{senderId}")
+    @PostMapping("/friends/accept/{senderId}")
+//    @PreAuthorize("hasAuthority('player')")
     public ResponseEntity<Void> acceptFriendRequest(
-            @PathVariable String receiverId,
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable String senderId
     ) {
-        AcceptFriendRequestCommand command = new AcceptFriendRequestCommand(receiverId, senderId);
+        UUID receiverId = playerIdFromJwt(jwt);
+
+        AcceptFriendRequestCommand command = new AcceptFriendRequestCommand(String.valueOf(receiverId), senderId);
         acceptFriendRequestUseCase.acceptFriendRequest(command);
 
         return ResponseEntity.ok().build();
     }
 
-    @PatchMapping("/{receiverId}/friends/reject/{senderId}")
-    public ResponseEntity<Void> rejectFriendRequest(@PathVariable String receiverId, @PathVariable String senderId) {
-        RejectFriendRequestCommand command = new RejectFriendRequestCommand(receiverId, senderId);
+    @PatchMapping("/friends/reject/{senderId}")
+//    @PreAuthorize("hasAuthority('player')")
+    public ResponseEntity<Void> rejectFriendRequest(@AuthenticationPrincipal Jwt jwt, @PathVariable String senderId) {
+        UUID receiverId = playerIdFromJwt(jwt);
+
+        RejectFriendRequestCommand command = new RejectFriendRequestCommand(String.valueOf(receiverId), senderId);
         rejectFriendRequestUseCase.rejectFriendRequest(command);
 
         return ResponseEntity.ok().build();
     }
 
-    @DeleteMapping("/{playerId}/friends/{friendId}")
+    @DeleteMapping("/friends/{friendId}")
+//    @PreAuthorize("hasAuthority('player')")
     public ResponseEntity<Void> removeFriend(
-            @PathVariable String playerId,
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable String friendId
     ) {
-        RemoveFriendCommand command = new RemoveFriendCommand(playerId, friendId);
+        UUID playerId = playerIdFromJwt(jwt);
+        RemoveFriendCommand command = new RemoveFriendCommand(String.valueOf(playerId), friendId);
         removeFriendUseCase.removeFriend(command);
 
         return ResponseEntity.noContent().build();

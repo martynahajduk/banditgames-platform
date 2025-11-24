@@ -26,11 +26,11 @@ public class TicTacToeController {
         GameState updatedState = service.makeMove(gameId, move.row(), move.col());
         return ResponseEntity.ok(updatedState);
     }
-    @PostMapping("/start")
-    public ResponseEntity<Void> startGame() {
-        service.startGame();
-        return ResponseEntity.ok().build();
-    }
+//    @PostMapping("/start")
+//    public ResponseEntity<Void> startGame() {
+//        service.startGame();
+//        return ResponseEntity.ok().build();
+//    }
 
 }
 

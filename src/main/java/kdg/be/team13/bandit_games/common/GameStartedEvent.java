@@ -1,0 +1,12 @@
+package kdg.be.team13.bandit_games.common;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+public record GameStartedEvent(
+        LocalDateTime eventPit,
+        List<UUID> players,
+        String matchType
+)implements DomainEvent {
+}

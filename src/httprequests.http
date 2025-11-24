@@ -15,14 +15,15 @@ client_id=backend-client&client_secret=aQxVrGOUhSMr9AvSCg6k8y46gq11bxdR&username
 
 
 
+###
 
-POST http://localhost:8080/api/tictactoe/a1e9a655-89d5-4fa0-ab96-1e9e69d22b45/move
+POST http://localhost:8080/api/tictactoe/359cdfc1-069d-477c-948a-3e8e5c08b8b4/move
 Content-Type: application/json
 Accept: application/json
 
 {
-  "row": 2,
-  "col": 0
+  "row": 0,
+  "col": 2
 }
 
 ###
@@ -42,7 +43,6 @@ Content-Type: application/json
 ###
 PATCH http://localhost:8080/api/players/3c791e2c-6c54-47c7-a2c8-1e7c28b8c0e2/friends/reject/8f6c2c4e-1c4f-4c3c-b8e0-d1d4e62c99b5
 
-###
 
 
 
