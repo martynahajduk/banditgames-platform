@@ -8,16 +8,16 @@ public class Lobby {
 
     private final LobbyId id;
     private final GameId gameId;
-    private final UUID hostId;
+    private final PlayerId hostId;
 
-    private final List<UUID> players;
-    private final List<UUID> invitedPlayers;
+    private final List<PlayerId> players;
+    private final List<PlayerId> invitedPlayers;
 
     private LobbyStatus status;
 
     private final int maxPlayers = 2;
 
-    private Lobby(LobbyId id, GameId gameId, UUID hostId) {
+    private Lobby(LobbyId id, GameId gameId, PlayerId hostId) {
         this.id = id;
         this.gameId = gameId;
         this.hostId = hostId;
@@ -29,7 +29,7 @@ public class Lobby {
         this.status = LobbyStatus.WAITING;
     }
 
-    public static Lobby create(UUID hostId, GameId gameId) {
+    public static Lobby create(PlayerId hostId, GameId gameId) {
         return new Lobby(LobbyId.newId(), gameId, hostId);
     }
 
@@ -37,7 +37,7 @@ public class Lobby {
     // INVITE LOGIC
     // -------------------------
 
-    public void invite(UUID targetPlayerId) {
+    public void invite(PlayerId targetPlayerId) {
         if (status != LobbyStatus.WAITING) {
             throw new IllegalStateException("Can only invite while lobby is WAITING.");
         }
@@ -57,7 +57,7 @@ public class Lobby {
     // JOIN LOGIC (invite required)
     // -------------------------
 
-    public void join(UUID playerId) {
+    public void join(PlayerId playerId) {
         if (status != LobbyStatus.WAITING)
             throw new IllegalStateException("Cannot join lobby that is not WAITING.");
 
@@ -82,13 +82,13 @@ public class Lobby {
     // LEAVE LOGIC
     // -------------------------
 
-    public void leave(UUID playerId) {
+    public void leave(PlayerId playerId) {
         if (!players.contains(playerId))
             return;
 
         // Host leaves -> cancel lobby
         // don't delete the lobby for now
-        if (playerId.equals(hostId)) {
+        if (playerId.value().equals(hostId)) {
             status = LobbyStatus.CANCELLED;
             players.clear();
             return;
@@ -123,7 +123,8 @@ public class Lobby {
 
     public LobbyId id() { return id; }
     public GameId gameId() { return gameId; }
+    public PlayerId hostId() { return hostId; }
     public LobbyStatus status() { return status; }
-    public List<UUID> players() { return List.copyOf(players); }
-    public List<UUID> invitedPlayers() { return List.copyOf(invitedPlayers); }
+    public List<PlayerId> players() { return List.copyOf(players); }
+    public List<PlayerId> invitedPlayers() { return List.copyOf(invitedPlayers); }
 }
