@@ -1,6 +1,7 @@
 package kdg.be.team13.bandit_games.game.service;
 
 import kdg.be.team13.bandit_games.common.GameStartedEvent;
+import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.game.domain.*;
 import kdg.be.team13.bandit_games.game.exceptions.GameNotFoundException;
 import kdg.be.team13.bandit_games.game.repository.TicTacToeRepository;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@Transactional
 public class GameService {
 
     private final TicTacToeRepository repository;
@@ -171,6 +173,11 @@ public class GameService {
             }
         }
         return players;
+    }
+
+    public GameSession getGameSession(final UUID gameSessionId){
+        return repository.findById(gameSessionId).orElseThrow(
+                () -> new GameNotFoundException("Game session" + gameSessionId + " not found!"));
     }
 
 }
