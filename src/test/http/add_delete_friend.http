@@ -1,8 +1,8 @@
 @client_id = backend-client
 # Retrieved from "Clients" -> spring-client -> "Credentials" -> "Client Secret"
 @client_secret = 45RviaZ1j188nGWTTromN7wZlIbnk0FV
-@username = abc
-@password = abc
+@username = player
+@password = player
 
 POST http://localhost:8180/realms/banditgames/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
@@ -18,15 +18,21 @@ GET http://localhost:8080/api/players/friends
 Authorization: Bearer {{accessToken}}
 
 ### send invitation + accept invitation + delet friend
-POST http://localhost:8080/api/players/323e4567-e89b-12d3-a456-426614174002/friends/request
+POST http://localhost:8080/api/players/friends/request
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
-  "targetUsername": "John"
+  "targetUsername": "martyna"
 }
 
 ###
-POST http://localhost:8080/api/players/123e4567-e89b-12d3-a456-426614174000/friends/accept/323e4567-e89b-12d3-a456-426614174002
+POST http://localhost:8080/api/players/friends/accept/f109449e-d169-462e-8432-d5902a5a84bf
+Authorization: Bearer {{accessToken}}
+
+###
+GET http://localhost:8080/api/players/friends/invitations
+Authorization: Bearer {{accessToken}}
 
 ###
 POST http://localhost:8080/api/players/123e4567-e89b-12d3-a456-426614174000/friends/reject/323e4567-e89b-12d3-a456-426614174002
