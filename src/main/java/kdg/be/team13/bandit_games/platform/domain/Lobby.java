@@ -1,5 +1,9 @@
 package kdg.be.team13.bandit_games.platform.domain;
 
+import kdg.be.team13.bandit_games.common.DomainEvent;
+import kdg.be.team13.bandit_games.common.GameStartedEvent;
+
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -15,6 +19,8 @@ public class Lobby {
 
     private LobbyStatus status;
 
+    private List<DomainEvent> events = new ArrayList<>();
+
     private final int maxPlayers = 2;
 
     private Lobby(LobbyId id, GameId gameId, PlayerId hostId) {
@@ -27,6 +33,15 @@ public class Lobby {
 
         this.players.add(hostId);
         this.status = LobbyStatus.WAITING;
+    }
+
+    public Lobby(LobbyStatus status, LobbyId id, GameId gameId, PlayerId hostId, List<PlayerId> players, List<PlayerId> invitedPlayers) {
+        this.status = status;
+        this.id = id;
+        this.gameId = gameId;
+        this.hostId = hostId;
+        this.players = players;
+        this.invitedPlayers = invitedPlayers;
     }
 
     public static Lobby create(PlayerId hostId, GameId gameId) {
@@ -111,11 +126,16 @@ public class Lobby {
     // START GAME
     // -------------------------
 
-    public void startGame() {
+    public void startGame(MatchType matchType) {
         if (status != LobbyStatus.READY)
             throw new IllegalStateException("Cannot start unless lobby is READY.");
 
         status = LobbyStatus.STARTED;
+        events.add(new GameStartedEvent(
+                LocalDateTime.now(),
+                players.stream().map(PlayerId::value).toList(),
+                matchType.name()
+        ));
     }
 
 
@@ -127,4 +147,7 @@ public class Lobby {
     public LobbyStatus status() { return status; }
     public List<PlayerId> players() { return List.copyOf(players); }
     public List<PlayerId> invitedPlayers() { return List.copyOf(invitedPlayers); }
+
+    public List<DomainEvent> getEvents() {return events;
+    }
 }

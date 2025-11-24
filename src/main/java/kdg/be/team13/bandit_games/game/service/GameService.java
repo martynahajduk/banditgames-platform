@@ -1,5 +1,6 @@
 package kdg.be.team13.bandit_games.game.service;
 
+import kdg.be.team13.bandit_games.common.GameStartedEvent;
 import kdg.be.team13.bandit_games.game.domain.*;
 import kdg.be.team13.bandit_games.game.exceptions.GameNotFoundException;
 import kdg.be.team13.bandit_games.game.repository.TicTacToeRepository;
@@ -23,29 +24,23 @@ public class GameService {
     }
 
 
-    public void startGame() {
+    public void startGame(GameStartedEvent event) {
         Board board = new Board();
 
-        Player player1 = new Player();
-        player1.setMark(Mark.X);
-        player1.setPlayerId(UUID.randomUUID());
+        List<Player> players = buildPlayers(event.players(), GameMode.valueOf(event.matchType()));
 
-        Player player2 = new Player();
-        player2.setMark(Mark.O);
-        player2.setPlayerId(UUID.randomUUID());
+        Player current = players.stream()
+                .filter(p -> p.getMark() == Mark.X)
+                .findFirst()
+                .orElseThrow();
 
-        /*
-            currently I am making dummy players,
-            later it will be received from the event
-            we get when we create a lobby
-        */
-
-        List<Player> players = new ArrayList<>();
-        players.add(player1);
-        players.add(player2);
-
-        GameSession gameSession = new GameSession(GameStatus.IN_PROGRESS,board,players,player1);
-        repository.save(gameSession);
+        GameSession session = new GameSession(
+                GameStatus.IN_PROGRESS,
+                board,
+                players,
+                current
+        );
+        repository.save(session);
     }
 
     /**
@@ -155,4 +150,27 @@ public class GameService {
 
         return legalMoves;
     }
+    private List<Player> buildPlayers(List<UUID> ids, GameMode mode) {
+        List<Player> players = new ArrayList<>();
+
+        switch (mode) {
+
+            case HUMAN_VS_HUMAN -> {
+                players.add(new Player(ids.get(0), Mark.X));
+                players.add(new Player(ids.get(1), Mark.O));
+            }
+
+            case HUMAN_VS_AI -> {
+                players.add(new Player(ids.get(0), Mark.X));
+                players.add(Player.ai(Mark.O));
+            }
+
+            case AI_VS_AI -> {
+                players.add(Player.ai(Mark.X));
+                players.add(Player.ai(Mark.O));
+            }
+        }
+        return players;
+    }
+
 }
