@@ -22,7 +22,6 @@ public class GameStartedEventListener {
 
     @EventListener
     public void onGameStartedEvent(GameStartedEvent event) {
-        log.error("niga came here");
         gameService.startGame(event);
     }
 
