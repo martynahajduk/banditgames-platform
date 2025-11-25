@@ -4,13 +4,12 @@ import kdg.be.team13.bandit_games.platform.adapter.in.requests.AddAchievementReq
 import kdg.be.team13.bandit_games.platform.adapter.in.requests.CreateGameRequest;
 import kdg.be.team13.bandit_games.platform.adapter.in.responses.GameResponse;
 import kdg.be.team13.bandit_games.platform.domain.Game;
+import kdg.be.team13.bandit_games.platform.domain.GameId;
+import kdg.be.team13.bandit_games.platform.domain.PlayerId;
 import kdg.be.team13.bandit_games.platform.port.in.commands.AddAchievementCommand;
 import kdg.be.team13.bandit_games.platform.port.in.commands.AddFavouriteGameCommand;
-import kdg.be.team13.bandit_games.platform.port.in.useCases.AddAchievementUseCase;
+import kdg.be.team13.bandit_games.platform.port.in.useCases.*;
 import kdg.be.team13.bandit_games.platform.port.in.commands.CreateGameCommand;
-import kdg.be.team13.bandit_games.platform.port.in.useCases.AddFavouriteGamesUseCase;
-import kdg.be.team13.bandit_games.platform.port.in.useCases.CreateGameUseCase;
-import kdg.be.team13.bandit_games.platform.port.in.useCases.GetAllGamesUseCase;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -26,12 +25,14 @@ public class GameController {
     private final AddAchievementUseCase addAchievementUseCase;
     private final GetAllGamesUseCase getAllGamesUseCase;
     private final AddFavouriteGamesUseCase addFavouriteGamesUseCase;
+    private final GetFavouriteGamesUseCase getFavouriteGamesUseCase;
 
-    public GameController(CreateGameUseCase createGame, AddAchievementUseCase addAchievementUseCase, GetAllGamesUseCase getAllGamesUseCase, AddFavouriteGamesUseCase addFavouriteGamesUseCase) {
+    public GameController(CreateGameUseCase createGame, AddAchievementUseCase addAchievementUseCase, GetAllGamesUseCase getAllGamesUseCase, AddFavouriteGamesUseCase addFavouriteGamesUseCase, GetFavouriteGamesUseCase getFavouriteGamesUseCase) {
         this.createGame = createGame;
         this.addAchievementUseCase = addAchievementUseCase;
         this.getAllGamesUseCase = getAllGamesUseCase;
         this.addFavouriteGamesUseCase = addFavouriteGamesUseCase;
+        this.getFavouriteGamesUseCase = getFavouriteGamesUseCase;
     }
 
     @PostMapping
@@ -65,6 +66,23 @@ public class GameController {
                         request.description()
                 )
         );
+    }
+
+    @GetMapping("/favourites")
+    public List<GameResponse> list(@AuthenticationPrincipal Jwt jwt) {
+
+        UUID playerUuid = UUID.fromString(jwt.getSubject());
+
+        List<Game> games = getFavouriteGamesUseCase.listFavourites(playerUuid);
+
+        return games.stream()
+                .map(game -> new GameResponse(
+                        game.id().uuid(),
+                        game.name(),
+                        game.description(),
+                        game.imageUrl()
+                ))
+                .toList();
     }
 
     @PostMapping("/favourites/{gameId}")
