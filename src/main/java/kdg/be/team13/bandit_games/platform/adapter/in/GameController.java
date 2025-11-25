@@ -8,6 +8,7 @@ import kdg.be.team13.bandit_games.platform.domain.GameId;
 import kdg.be.team13.bandit_games.platform.domain.PlayerId;
 import kdg.be.team13.bandit_games.platform.port.in.commands.AddAchievementCommand;
 import kdg.be.team13.bandit_games.platform.port.in.commands.AddFavouriteGameCommand;
+import kdg.be.team13.bandit_games.platform.port.in.commands.RemoveFavouriteGameCommand;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.*;
 import kdg.be.team13.bandit_games.platform.port.in.commands.CreateGameCommand;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,13 +27,15 @@ public class GameController {
     private final GetAllGamesUseCase getAllGamesUseCase;
     private final AddFavouriteGamesUseCase addFavouriteGamesUseCase;
     private final GetFavouriteGamesUseCase getFavouriteGamesUseCase;
+    private final RemoveFavouriteGameUseCase removeFavouriteGameUseCase;
 
-    public GameController(CreateGameUseCase createGame, AddAchievementUseCase addAchievementUseCase, GetAllGamesUseCase getAllGamesUseCase, AddFavouriteGamesUseCase addFavouriteGamesUseCase, GetFavouriteGamesUseCase getFavouriteGamesUseCase) {
+    public GameController(CreateGameUseCase createGame, AddAchievementUseCase addAchievementUseCase, GetAllGamesUseCase getAllGamesUseCase, AddFavouriteGamesUseCase addFavouriteGamesUseCase, GetFavouriteGamesUseCase getFavouriteGamesUseCase, RemoveFavouriteGameUseCase removeFavouriteGameUseCase) {
         this.createGame = createGame;
         this.addAchievementUseCase = addAchievementUseCase;
         this.getAllGamesUseCase = getAllGamesUseCase;
         this.addFavouriteGamesUseCase = addFavouriteGamesUseCase;
         this.getFavouriteGamesUseCase = getFavouriteGamesUseCase;
+        this.removeFavouriteGameUseCase = removeFavouriteGameUseCase;
     }
 
     @PostMapping
@@ -90,5 +93,12 @@ public class GameController {
                     @PathVariable UUID gameId) {
         UUID playerId = UUID.fromString(jwt.getSubject());
         addFavouriteGamesUseCase.addFavourite(new AddFavouriteGameCommand(playerId, gameId));
+    }
+
+    @DeleteMapping("/favourites/{gameId}")
+    public void remove(@AuthenticationPrincipal Jwt jwt,
+                       @PathVariable UUID gameId) {
+        UUID playerId = UUID.fromString(jwt.getSubject());
+        removeFavouriteGameUseCase.removeFavourite(new RemoveFavouriteGameCommand(playerId, gameId));
     }
 }
