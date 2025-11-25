@@ -6,7 +6,6 @@ import java.util.UUID;
 
 public class Player {
     private final PlayerId id;
-    private ExternalReference externalReference;
     private String name;
     private String surname;
     private String username;
@@ -16,12 +15,6 @@ public class Player {
     private List<UUID> pendingInvitations = new ArrayList<>();
 
 
-    public Player(PlayerId id, ExternalReference externalReference, String username) {
-        this.id = id;
-        this.externalReference = externalReference;
-        this.username = username;
-    }
-
     public Player(PlayerId id, String username, String surname, String name) {
         this.id = id;
         this.username = username;
@@ -29,9 +22,24 @@ public class Player {
         this.name = name;
     }
 
-    public static Player rehydrate(PlayerId id, String username, ExternalReference externalReference) {
-        return new Player(id, externalReference, username);
+    public Player(PlayerId id,
+                  String username,
+                  String surname,
+                  String name,
+                  List<UUID> friends,
+                  List<UUID> pendingInvitations,
+                  List<GameId> favouriteGames,
+                  List<AchievementId> favouriteAchievements) {
+        this.id = id;
+        this.username = username;
+        this.surname = surname;
+        this.name = name;
+        this.friends = new ArrayList<>(friends);
+        this.pendingInvitations = new ArrayList<>(pendingInvitations);
+        this.favouriteGames = new ArrayList<>(favouriteGames);
+        this.favouriteAchievements = new ArrayList<>(favouriteAchievements);
     }
+
 
     public static Player create(String name, String surname, String username) {
         return new Player(PlayerId.newId(), name, surname, username);
@@ -85,10 +93,6 @@ public class Player {
         friends.remove(friendId);
     }
 
-    public ExternalReference getExternalReference() {
-        return externalReference;
-    }
-
     public boolean isFriendsWith(UUID friendId) {
         return friends.contains(friendId);
     }
@@ -113,20 +117,20 @@ public class Player {
         return username;
     }
 
-    public List<GameId> getFavouriteGames() {
-        return favouriteGames;
-    }
-
-    public List<AchievementId> getFavouriteAchievements() {
-        return favouriteAchievements;
+    public List<UUID> getPendingInvitations() {
+        return new ArrayList<>(pendingInvitations);
     }
 
     public List<UUID> getFriends() {
-        return friends;
+        return new ArrayList<>(friends);
     }
 
-    public List<UUID> getPendingInvitations() {
-        return pendingInvitations;
+    public List<GameId> getFavouriteGames() {
+        return new ArrayList<>(favouriteGames);
+    }
+
+    public List<AchievementId> getFavouriteAchievements() {
+        return new ArrayList<>(favouriteAchievements);
     }
 }
 

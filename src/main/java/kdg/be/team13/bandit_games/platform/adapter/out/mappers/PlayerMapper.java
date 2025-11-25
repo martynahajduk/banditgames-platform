@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 @Component
@@ -17,54 +18,48 @@ public class PlayerMapper {
     private static final Logger log = LoggerFactory.getLogger(PlayerMapper.class);
 
     public Player toDomain(PlayerJpaEntity entity) {
-         Player player = new Player(
+        Player player = new Player(
                 PlayerId.of(entity.getId()),
-                 entity.getUsername(),
-                 entity.getSurname(),
-                 entity.getName()
+                entity.getUsername(),
+                entity.getSurname(),
+                entity.getName(),
+                entity.getFriendIds(),
+                entity.getPendingInvitationIds(),
+                entity.getFavouriteGameIds().stream().map(GameId::new).toList(),
+                entity.getAchievementIds().stream().map(AchievementId::new).toList()
         );
-        player.getFriends().addAll(entity.getFriendIds());
-
-        entity.getFavouriteGameIds().forEach(gameId ->
-                player.getFavouriteGames().add(new GameId(gameId))
-        );
-        entity.getAchievementIds().forEach(achId ->
-                player.getFavouriteAchievements().add(new AchievementId(achId))
-        );
-        log.error("entity pending invitation ids: {}", entity.getPendingInvitationIds());
-
-        player.getPendingInvitations().addAll(entity.getPendingInvitationIds());
-
-        log.error("player pending invitation ids: {}", player.getPendingInvitations());
 
         return player;
     }
 
     public PlayerJpaEntity toEntity(Player player) {
+        log.error("MAPPER toEntity - player pending invitations: {}", player.getPendingInvitations());
+
         PlayerJpaEntity entity = new PlayerJpaEntity(
                 player.getId().value(),
                 player.getName(),
                 player.getSurname(),
                 player.getUsername()
         );
-        entity.setFriendIds(
-                player.getFriends()
-        );
+
+        entity.setFriendIds(new ArrayList<>(player.getFriends()));
+
         entity.setFavouriteGameIds(
                 player.getFavouriteGames().stream()
                         .map(GameId::uuid)
                         .collect(Collectors.toList())
         );
+
         entity.setAchievementIds(
                 player.getFavouriteAchievements().stream()
                         .map(AchievementId::uuid)
                         .collect(Collectors.toList())
         );
-        entity.setPendingInvitationIds(
-                player.getPendingInvitations()
-        );
+
+        entity.setPendingInvitationIds(new ArrayList<>(player.getPendingInvitations()));
+
+        log.error("MAPPER toEntity - entity pending invitations: {}", entity.getPendingInvitationIds());
 
         return entity;
     }
-
 }

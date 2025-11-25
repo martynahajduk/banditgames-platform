@@ -7,6 +7,8 @@ import kdg.be.team13.bandit_games.platform.domain.ExternalReference;
 import kdg.be.team13.bandit_games.platform.domain.Player;
 import kdg.be.team13.bandit_games.platform.port.out.LoadPlayerPort;
 import kdg.be.team13.bandit_games.platform.port.out.SavePlayerPort;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Optional;
@@ -16,6 +18,7 @@ import java.util.stream.Collectors;
 @Component
 public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
 
+    private static final Logger log = LoggerFactory.getLogger(PlayerJpaAdapter.class);
     private final PlayerJpaRepository repository;
     private final PlayerMapper mapper;
 
@@ -39,6 +42,19 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
 
     @Override
     public void save(Player player) {
+        log.error("==================== SAVE CALLED ====================");
+        log.error("Player ID: {}", player.getId());
+        log.error("Pending invitations being saved: {}", player.getPendingInvitations());
+        log.error("Thread: {}", Thread.currentThread().getName());
+
+        // Print the full stack trace
+        StackTraceElement[] stackTrace = Thread.currentThread().getStackTrace();
+        log.error("FULL STACK TRACE:");
+        for (StackTraceElement element : stackTrace) {
+            log.error("  at {}", element);
+        }
+        log.error("=====================================================");
+
         PlayerJpaEntity entity = mapper.toEntity(player);
         repository.save(entity);
     }
