@@ -1,0 +1,20 @@
+@client_id = backend-client
+# Retrieved from "Clients" -> spring-client -> "Credentials" -> "Client Secret"
+@client_secret = rK0gLCxCOCnrcTjSJmkLuJp0HytqUDd0
+@username = player
+@password = player
+@gameId = c20e8102-bef1-404a-9bc8-9d7b5b4fc450
+
+
+POST http://localhost:8180/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id={{client_id}}&client_secret={{client_secret}}&username={{username}}&password={{password}}&grant_type=password
+
+> {%
+    client.global.set("accessToken", response.body.access_token);
+%}
+
+### Add favourite game
+POST http://localhost:8080/api/games/favourites/{{gameId}}
+Authorization: Bearer {{accessToken}}

@@ -1,6 +1,6 @@
 @client_id = backend-client
 # Retrieved from "Clients" -> spring-client -> "Credentials" -> "Client Secret"
-@client_secret = 45RviaZ1j188nGWTTromN7wZlIbnk0FV
+@client_secret = rK0gLCxCOCnrcTjSJmkLuJp0HytqUDd0
 @username = player
 @password = player
 
@@ -23,11 +23,11 @@ Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
-  "targetUsername": "martyna"
+  "targetUsername": "player"
 }
 
 ###
-POST http://localhost:8080/api/players/friends/accept/f109449e-d169-462e-8432-d5902a5a84bf
+POST http://localhost:8080/api/players/friends/accept/3ba0298e-8d8a-4824-9831-7a9098872536
 Authorization: Bearer {{accessToken}}
 
 ###
