@@ -1,5 +1,2 @@
 ### Search players (for friends functionality)
 GET http://localhost:8080/api/players/search?username=john
-
-###
-GET http://localhost:8080/api/players/123e4567-e89b-12d3-a456-426614174000/friends/invitations

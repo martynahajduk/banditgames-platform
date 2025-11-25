@@ -6,6 +6,7 @@ import java.util.UUID;
 
 public class Player {
     private final PlayerId id;
+    private ExternalReference externalReference;
     private String name;
     private String surname;
     private String username;
@@ -14,11 +15,22 @@ public class Player {
     private List<UUID> friends = new ArrayList<>();
     private List<UUID> pendingInvitations = new ArrayList<>();
 
+
+    public Player(PlayerId id, ExternalReference externalReference, String username) {
+        this.id = id;
+        this.externalReference = externalReference;
+        this.username = username;
+    }
+
     public Player(PlayerId id, String username, String surname, String name) {
         this.id = id;
         this.username = username;
         this.surname = surname;
         this.name = name;
+    }
+
+    public static Player rehydrate(PlayerId id, String username, ExternalReference externalReference) {
+        return new Player(id, externalReference, username);
     }
 
     public static Player create(String name, String surname, String username) {
@@ -73,6 +85,9 @@ public class Player {
         friends.remove(friendId);
     }
 
+    public ExternalReference getExternalReference() {
+        return externalReference;
+    }
 
     public boolean isFriendsWith(UUID friendId) {
         return friends.contains(friendId);

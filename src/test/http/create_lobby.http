@@ -1,8 +1,25 @@
+@client_id = backend-client
+# Retrieved from "Clients" -> spring-client -> "Credentials" -> "Client Secret"
+@client_secret = euh9n0EOz52GYUWLrReSKaIItHK0DEXi
+@username = player
+@password = player
+
+POST http://localhost:8180/realms/banditgames/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id={{client_id}}&client_secret={{client_secret}}&username={{username}}&password={{password}}&grant_type=password
+
+> {%
+    client.global.set("accessToken", response.body.access_token);
+%}
+
+
 ### Create a lobby
 POST http://localhost:8080/lobbies
 Content-Type: application/json
+Authorization: Bearer {{accessToken}}
 
 {
-  "gameId": "c20e8102-bef1-404a-9bc8-9d7b5b4fc450",
-  "hostId": "c20e8102-bef1-404a-9bc8-9d7b5b4fc450"
+  "gameId": "1ecc3843-8ec3-44ef-a4b8-2fe796fed1c4",
+  "hostId": "e13d156c-3f8c-4cc0-8e0b-1ece712d0788"
 }
