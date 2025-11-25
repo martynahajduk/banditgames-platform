@@ -3,6 +3,7 @@ package kdg.be.team13.bandit_games.platform.adapter.in;
 import kdg.be.team13.bandit_games.platform.adapter.in.requests.CreateLobbyRequest;
 import kdg.be.team13.bandit_games.platform.adapter.in.requests.StartGameRequest;
 import kdg.be.team13.bandit_games.platform.adapter.in.responses.LobbyResponse;
+import kdg.be.team13.bandit_games.platform.domain.AiDifficulty;
 import kdg.be.team13.bandit_games.platform.domain.Lobby;
 import kdg.be.team13.bandit_games.platform.domain.MatchType;
 import kdg.be.team13.bandit_games.platform.domain.PlayerId;
@@ -40,6 +41,9 @@ public class LobbyController {
 
     @PostMapping("/{lobbyId}/start")
     public void startGame(@PathVariable UUID lobbyId, @RequestBody StartGameRequest request) {
-        startGameUseCase.startGame(new StartGameCommand(lobbyId, MatchType.valueOf(request.matchType())));
+        startGameUseCase.startGame(new StartGameCommand(lobbyId,
+                MatchType.valueOf(request.matchType()),
+                AiDifficulty.valueOf(request.difficulty())
+        ));
     }
 }

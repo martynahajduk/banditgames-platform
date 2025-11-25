@@ -3,6 +3,7 @@ package kdg.be.team13.bandit_games.game.service;
 import kdg.be.team13.bandit_games.common.GameStartedEvent;
 import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.game.domain.*;
+import kdg.be.team13.bandit_games.game.domain.enums.*;
 import kdg.be.team13.bandit_games.game.exceptions.GameNotFoundException;
 import kdg.be.team13.bandit_games.game.repository.TicTacToeRepository;
 import kdg.be.team13.bandit_games.game.service.dto.GameState;
@@ -18,18 +19,23 @@ import java.util.UUID;
 public class GameService {
 
     private final TicTacToeRepository repository;
-    private final GameEngine gameEngine; // port to Python game engine (not used yet here)
+    private final GameEngine gameEngine; // port to Python game engine
+    private final AgentEngine agentEngine;
 
-    public GameService(TicTacToeRepository repository, GameEngine gameEngine) {
+
+    public GameService(TicTacToeRepository repository, GameEngine gameEngine, AgentEngine agentEngine) {
         this.repository = repository;
         this.gameEngine = gameEngine;
+        this.agentEngine = agentEngine;
     }
-
 
     public void startGame(GameStartedEvent event) {
         Board board = new Board();
 
-        List<Player> players = buildPlayers(event.players(), GameMode.valueOf(event.matchType()));
+        List<Player> players = buildPlayers(event.players(),
+                GameMode.valueOf(event.matchType()),
+                AiDifficulty.valueOf(event.aiDifficulty())
+        );
 
         Player current = players.stream()
                 .filter(p -> p.getMark() == Mark.X)
@@ -63,15 +69,20 @@ public class GameService {
         List<Move> legalMoves = getLegalMoves(gameSession.getBoard(), gameSession.getCurrentPlayer());
         GameState state = GameState.from(gameSession, legalMoves);
 
-        // 2. Call Python engine
+        // 2. Call Python engine to apply the human move
         GameState updatedState = gameEngine.applyMove(state, MoveDTO.from(row, col));
 
-        // 3. Apply changes (clean helper method)
+        // 3. Apply changes to session
         applyUpdatedState(gameSession, updatedState);
+
+        // 4. If next player is AI, let them make their move
+        applyAIMoveIfNeeded(gameSession);
 
         repository.save(gameSession);
 
-        return updatedState;
+        // Return the final state after both human and AI moves (if applicable)
+        legalMoves = getLegalMoves(gameSession.getBoard(), gameSession.getCurrentPlayer());
+        return GameState.from(gameSession, legalMoves);
     }
 
 
@@ -152,29 +163,53 @@ public class GameService {
 
         return legalMoves;
     }
-    private List<Player> buildPlayers(List<UUID> ids, GameMode mode) {
-        List<Player> players = new ArrayList<>();
 
-        switch (mode) {
+    private List<Player> buildPlayers(List<UUID> ids, GameMode mode, AiDifficulty difficulty) {
+        return switch (mode) {
 
             case HUMAN_VS_HUMAN -> {
-                players.add(new Player(ids.get(0), Mark.X));
-                players.add(new Player(ids.get(1), Mark.O));
+                yield List.of(
+                        Player.human(ids.get(0), Mark.X),
+                        Player.human(ids.get(1), Mark.O)
+                );
             }
 
             case HUMAN_VS_AI -> {
-                players.add(new Player(ids.get(0), Mark.X));
-                players.add(Player.ai(Mark.O));
+                yield List.of(
+                        Player.human(ids.get(0), Mark.X),
+                        Player.ai(Mark.O, difficulty != null ? difficulty : AiDifficulty.MEDIUM)
+                );
             }
 
             case AI_VS_AI -> {
-                players.add(Player.ai(Mark.X));
-                players.add(Player.ai(Mark.O));
+                yield List.of(
+                        Player.ai(Mark.X, difficulty != null ? difficulty : AiDifficulty.MEDIUM),
+                        Player.ai(Mark.O, difficulty != null ? difficulty : AiDifficulty.MEDIUM)
+                );
             }
-        }
-        return players;
+        };
     }
 
+    private void applyAIMoveIfNeeded(GameSession session) {
+        Player current = session.getCurrentPlayer();
+
+        if (!current.getType().equals(PlayerType.AI)) {
+            return; // nothing to do
+        }
+
+        // Build state to send to AI
+        List<Move> legalMoves = getLegalMoves(session.getBoard(), current);
+        GameState state = GameState.from(session, legalMoves);
+
+        // Get ONLY the AI's chosen move from Python (not the full state)
+        MoveDTO aiMove = agentEngine.move(state, current.getAiDifficulty());
+
+        // Apply the AI's move using the game engine (which returns updated state)
+        GameState updatedState = gameEngine.applyMove(state, aiMove);
+
+        // Apply the updated state to the session
+        applyUpdatedState(session, updatedState);
+    }
     public GameSession getGameSession(final UUID gameSessionId){
         return repository.findById(gameSessionId).orElseThrow(
                 () -> new GameNotFoundException("Game session" + gameSessionId + " not found!"));

@@ -2,7 +2,7 @@ package kdg.be.team13.bandit_games.game.service;
 
 import kdg.be.team13.bandit_games.game.domain.Board;
 import kdg.be.team13.bandit_games.game.domain.Cell;
-import kdg.be.team13.bandit_games.game.domain.Mark;
+import kdg.be.team13.bandit_games.game.domain.enums.Mark;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

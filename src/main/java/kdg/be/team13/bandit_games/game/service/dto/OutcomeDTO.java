@@ -1,6 +1,6 @@
 package kdg.be.team13.bandit_games.game.service.dto;
 
-import kdg.be.team13.bandit_games.game.domain.GameResult;
+import kdg.be.team13.bandit_games.game.domain.enums.GameResult;
 import kdg.be.team13.bandit_games.game.domain.Outcome;
 
 import java.util.List;
