@@ -40,8 +40,8 @@ public class Lobby {
         this.id = id;
         this.gameId = gameId;
         this.hostId = hostId;
-        this.players = players;
-        this.invitedPlayers = invitedPlayers;
+        this.players = new ArrayList<>(players);
+        this.invitedPlayers = new ArrayList<>(invitedPlayers);
     }
 
     public static Lobby create(PlayerId hostId, GameId gameId) {

@@ -57,6 +57,14 @@ public class PlayerJpaEntity {
     @Column(name = "achievement_id")
     private List<UUID> achievementIds = new ArrayList<>();
 
+    @ElementCollection
+    @CollectionTable(
+            name = "player_lobby_invitations",
+            schema = "kdg_platform",
+            joinColumns = @JoinColumn(name = "player_id")
+    )
+    @Column(name = "lobby_id")
+    private List<UUID> lobbyInvitationIds = new ArrayList<>();
 
     public PlayerJpaEntity(UUID id, String name, String surname, String username) {
         this.id = id;
@@ -80,6 +88,13 @@ public class PlayerJpaEntity {
         return name;
     }
 
+    public List<UUID> getLobbyInvitationIds() {
+        return lobbyInvitationIds;
+    }
+
+    public void setLobbyInvitationIds(List<UUID> lobbyInvitationIds) {
+        this.lobbyInvitationIds = lobbyInvitationIds;
+    }
 
     public void setName(String name) {
         this.name = name;
