@@ -193,7 +193,7 @@ public class GameService {
     private void applyAIMoveIfNeeded(GameSession session) {
         Player current = session.getCurrentPlayer();
 
-        if (!current.isAI()) {
+        if (!current.getType().equals(PlayerType.AI)) {
             return; // nothing to do
         }
 

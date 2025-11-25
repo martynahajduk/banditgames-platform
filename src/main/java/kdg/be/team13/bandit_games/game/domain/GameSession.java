@@ -18,16 +18,17 @@ public class GameSession {
     @Embedded
     private Board board;
 
-   @Embedded
+    @ManyToOne
+    @JoinColumn(name = "current_player_id")
     private Player currentPlayer;
 
-
-    @ElementCollection()
-    @CollectionTable(name = "session_players",schema = "kdg_tic_tac_toe", joinColumns = @JoinColumn(name = "game_id"))
+    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(name = "game_id")
     private List<Player> players = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     private GameStatus status;
+
 
 
     @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})

@@ -17,6 +17,8 @@ public class Outcome {
     @Enumerated(EnumType.STRING)
     private GameResult result;
 
+    @ManyToOne
+    @JoinColumn(name = "playerId")
     private Player player_outcome; // null if draw or none
 
 
@@ -29,8 +31,6 @@ public class Outcome {
     public Outcome() {
 
     }
-
-
 
     public GameResult getResult() {
         return result;
