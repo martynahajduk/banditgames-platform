@@ -5,10 +5,14 @@ import kdg.be.team13.bandit_games.platform.adapter.in.requests.CreateGameRequest
 import kdg.be.team13.bandit_games.platform.adapter.in.responses.GameResponse;
 import kdg.be.team13.bandit_games.platform.domain.Game;
 import kdg.be.team13.bandit_games.platform.port.in.commands.AddAchievementCommand;
+import kdg.be.team13.bandit_games.platform.port.in.commands.AddFavouriteGameCommand;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.AddAchievementUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.commands.CreateGameCommand;
+import kdg.be.team13.bandit_games.platform.port.in.useCases.AddFavouriteGamesUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.CreateGameUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.GetAllGamesUseCase;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,11 +25,13 @@ public class GameController {
     private final CreateGameUseCase createGame;
     private final AddAchievementUseCase addAchievementUseCase;
     private final GetAllGamesUseCase getAllGamesUseCase;
+    private final AddFavouriteGamesUseCase addFavouriteGamesUseCase;
 
-    public GameController(CreateGameUseCase createGame, AddAchievementUseCase addAchievementUseCase, GetAllGamesUseCase getAllGamesUseCase) {
+    public GameController(CreateGameUseCase createGame, AddAchievementUseCase addAchievementUseCase, GetAllGamesUseCase getAllGamesUseCase, AddFavouriteGamesUseCase addFavouriteGamesUseCase) {
         this.createGame = createGame;
         this.addAchievementUseCase = addAchievementUseCase;
         this.getAllGamesUseCase = getAllGamesUseCase;
+        this.addFavouriteGamesUseCase = addFavouriteGamesUseCase;
     }
 
     @PostMapping
@@ -59,5 +65,12 @@ public class GameController {
                         request.description()
                 )
         );
+    }
+
+    @PostMapping("/favourites/{gameId}")
+    public void add(@AuthenticationPrincipal Jwt jwt,
+                    @PathVariable UUID gameId) {
+        UUID playerId = UUID.fromString(jwt.getSubject());
+        addFavouriteGamesUseCase.addFavourite(new AddFavouriteGameCommand(playerId, gameId));
     }
 }
