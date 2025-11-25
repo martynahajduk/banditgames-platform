@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/games")
+@RequestMapping("/api/games")
 public class GameController {
 
     private final CreateGameUseCase createGame;
@@ -30,7 +30,7 @@ public class GameController {
 
     @PostMapping
     public void createGame(@RequestBody CreateGameRequest request) {
-        createGame.handle(new CreateGameCommand(request.name(), request.description()));
+        createGame.handle(new CreateGameCommand(request.name(), request.description(), request.imageUrl()));
     }
 
     @GetMapping
@@ -41,7 +41,8 @@ public class GameController {
                 .map(game -> new GameResponse(
                         game.id().uuid(),
                         game.name(),
-                        game.description()
+                        game.description(),
+                        game.imageUrl()
                 ))
                 .toList();
     }

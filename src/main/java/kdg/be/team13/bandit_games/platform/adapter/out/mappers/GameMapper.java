@@ -20,6 +20,7 @@ public class GameMapper {
                 game.id().uuid(),
                 game.name(),
                 game.description(),
+                game.imageUrl(),
                 new ArrayList<>()
         );
 
@@ -51,6 +52,7 @@ public class GameMapper {
                 new GameId(entity.getId()),
                 entity.getName(),
                 entity.getDescription(),
+                entity.getImageUrl(),
                 achievements
         );
     }
