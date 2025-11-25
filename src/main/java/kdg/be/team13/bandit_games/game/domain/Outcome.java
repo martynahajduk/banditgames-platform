@@ -2,6 +2,7 @@ package kdg.be.team13.bandit_games.game.domain;
 
 
 import jakarta.persistence.*;
+import kdg.be.team13.bandit_games.game.domain.enums.GameResult;
 
 import java.util.UUID;
 

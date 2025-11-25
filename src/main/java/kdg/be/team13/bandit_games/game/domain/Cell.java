@@ -4,6 +4,7 @@ package kdg.be.team13.bandit_games.game.domain;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import kdg.be.team13.bandit_games.game.domain.enums.Mark;
 
 @Embeddable
 public class Cell {

@@ -1,6 +1,7 @@
 package kdg.be.team13.bandit_games.game.domain;
 
 import jakarta.persistence.*;
+import kdg.be.team13.bandit_games.game.domain.enums.GameStatus;
 
 import java.util.ArrayList;
 import java.util.List;

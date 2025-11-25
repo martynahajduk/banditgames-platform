@@ -126,16 +126,28 @@ public class Lobby {
     // START GAME
     // -------------------------
 
-    public void startGame(MatchType matchType) {
+    public void startGame(MatchType matchType, AiDifficulty  aiDifficulty) {
         if (status != LobbyStatus.READY)
             throw new IllegalStateException("Cannot start unless lobby is READY.");
 
+        if(matchType == MatchType.HUMAN_VS_AI || matchType == MatchType.AI_VS_AI){
+            String difficulty = aiDifficulty.toString();
+            events.add(new GameStartedEvent(
+                    LocalDateTime.now(),
+                    players.stream().map(PlayerId::value).toList(),
+                    matchType.name(),
+                    difficulty
+            ));
+        }
+        else
+            events.add(new GameStartedEvent(
+                    LocalDateTime.now(),
+                    players.stream().map(PlayerId::value).toList(),
+                    matchType.name(),
+                    null
+            ));
         status = LobbyStatus.STARTED;
-        events.add(new GameStartedEvent(
-                LocalDateTime.now(),
-                players.stream().map(PlayerId::value).toList(),
-                matchType.name()
-        ));
+
     }
 
 
