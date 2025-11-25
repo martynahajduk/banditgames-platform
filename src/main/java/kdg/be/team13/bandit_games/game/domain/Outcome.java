@@ -15,6 +15,7 @@ public class Outcome {
 
     @Enumerated(EnumType.STRING)
     private GameResult result;
+
     private Player player_outcome; // null if draw or none
 
 

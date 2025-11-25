@@ -5,12 +5,12 @@ import java.util.List;
 import java.util.UUID;
 
 public record GameSessionDTO(UUID id, BoardDTO board, PlayerDTO currentPlayer, List<PlayerDTO> players,
-                             String gameStatus, List<OutcomeDTO> outcomes, int moveNumber) {
+                             String gameStatus, List<OutcomeDTO> outcomes) {
 
     public static GameSessionDTO from(final GameSession gameSession){
         return new GameSessionDTO(gameSession.getId(), BoardDTO.from(gameSession.getBoard()),
                 PlayerDTO.from(gameSession.getCurrentPlayer()), gameSession.getPlayers().stream().map(PlayerDTO::from).toList(),
-                gameSession.getStatus().name(), gameSession.getOutcomes().stream().map(OutcomeDTO::from).toList(), gameSession.getMoveNumber()
+                gameSession.getStatus().name(), gameSession.getOutcomes().stream().map(OutcomeDTO::from).toList()
         );
     }
 }
