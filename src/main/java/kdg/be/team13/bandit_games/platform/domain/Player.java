@@ -13,6 +13,7 @@ public class Player {
     private List<AchievementId> favouriteAchievements = new ArrayList<>();
     private List<UUID> friends = new ArrayList<>();
     private List<UUID> pendingInvitations = new ArrayList<>();
+    private List<UUID> lobbyInvitations = new ArrayList<>();
 
 
     public Player(PlayerId id, String username, String surname, String name) {
@@ -22,24 +23,17 @@ public class Player {
         this.name = name;
     }
 
-    public Player(PlayerId id,
-                  String username,
-                  String surname,
-                  String name,
-                  List<UUID> friends,
-                  List<UUID> pendingInvitations,
-                  List<GameId> favouriteGames,
-                  List<AchievementId> favouriteAchievements) {
+    public Player(PlayerId id, String name, String surname, String username, List<GameId> favouriteGames, List<AchievementId> favouriteAchievements, List<UUID> friends, List<UUID> pendingInvitations, List<UUID> lobbyInvitations) {
         this.id = id;
-        this.username = username;
-        this.surname = surname;
         this.name = name;
-        this.friends = new ArrayList<>(friends);
-        this.pendingInvitations = new ArrayList<>(pendingInvitations);
-        this.favouriteGames = new ArrayList<>(favouriteGames);
-        this.favouriteAchievements = new ArrayList<>(favouriteAchievements);
+        this.surname = surname;
+        this.username = username;
+        this.favouriteGames = favouriteGames;
+        this.favouriteAchievements = favouriteAchievements;
+        this.friends = friends;
+        this.pendingInvitations = pendingInvitations;
+        this.lobbyInvitations = lobbyInvitations;
     }
-
 
     public static Player create(String name, String surname, String username) {
         return new Player(PlayerId.newId(), name, surname, username);
@@ -99,6 +93,38 @@ public class Player {
 
     public void removeFavouriteGame(GameId gameId) {
         favouriteGames.remove(gameId);
+    }
+
+
+    public void receiveLobbyInvitation(UUID lobbyId) {
+        if (lobbyInvitations.contains(lobbyId)) {
+            throw new IllegalArgumentException("Lobby invitation already exists");
+        }
+        lobbyInvitations.add(lobbyId);
+    }
+
+    public void acceptLobbyInvitation(UUID lobbyId) {
+        if (!lobbyInvitations.contains(lobbyId)) {
+            throw new IllegalArgumentException("No lobby invitation found");
+        }
+        lobbyInvitations.remove(lobbyId);
+        // Join logic będzie w use case
+    }
+
+    public void declineLobbyInvitation(UUID lobbyId) {
+        if (!lobbyInvitations.contains(lobbyId)) {
+            throw new IllegalArgumentException("No lobby invitation found");
+        }
+        lobbyInvitations.remove(lobbyId);
+    }
+
+    public boolean hasLobbyInvitation(UUID lobbyId) {
+        return lobbyInvitations.contains(lobbyId);
+    }
+
+
+    public List<UUID> getLobbyInvitations() {
+        return lobbyInvitations;
     }
 
     public PlayerId getId() {
