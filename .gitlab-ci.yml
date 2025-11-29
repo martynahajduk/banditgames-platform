@@ -23,9 +23,9 @@ build_backend:
 # Test: unit + integration tests
 test_backend:
   stage: test
-  image: gradle:8.10.2-jdk21
+  image: eclipse-temurin:25-jdk
   script:
-    - gradle test
+    - ./gradlew test
   needs:
     - build_backend
 
