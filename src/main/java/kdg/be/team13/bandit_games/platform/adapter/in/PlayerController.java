@@ -1,5 +1,6 @@
 package kdg.be.team13.bandit_games.platform.adapter.in;
 
+import kdg.be.team13.bandit_games.platform.adapter.in.requests.InviteToLobbyRequest;
 import kdg.be.team13.bandit_games.platform.adapter.in.requests.SendFriendRequestDto;
 import kdg.be.team13.bandit_games.platform.adapter.in.responses.LobbyResponse;
 import kdg.be.team13.bandit_games.platform.adapter.in.responses.PendingInvitationDto;
@@ -8,6 +9,7 @@ import kdg.be.team13.bandit_games.platform.domain.Lobby;
 import kdg.be.team13.bandit_games.platform.domain.Player;
 import kdg.be.team13.bandit_games.platform.domain.PlayerId;
 import kdg.be.team13.bandit_games.platform.port.in.commands.*;
+import kdg.be.team13.bandit_games.platform.port.in.dto.LobbyInvitationDto;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetFriendsQuery;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetMyLobbyInvitationsQuery;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetPendingInvitationsQuery;
@@ -39,8 +41,14 @@ public class PlayerController {
     private final RemoveFriendUseCase removeFriendUseCase;
     private final RegisterUserUseCase registerUserUseCase;
     private final GetMyLobbyInvitationsUseCase getMyLobbyInvitationsUseCase;
+    private final InvitePlayerToLobbyUseCase invitePlayerToLobbyUseCase;
 
-    public PlayerController(SearchPlayersUseCase searchPlayersUseCase, SendFriendRequestUseCase sendFriendRequestUseCase, AcceptFriendRequestUseCase acceptFriendRequestUseCase, GetPendingInvitationsUseCase getPendingInvitationsUseCase, GetFriendsUseCase getFriendsUseCase, RejectFriendRequestUseCase rejectFriendRequestUseCase, RemoveFriendUseCase removeFriendUseCase, RegisterUserUseCase registerUserUseCase, GetMyLobbyInvitationsUseCase getMyLobbyInvitationsUseCase) {
+    public PlayerController(SearchPlayersUseCase searchPlayersUseCase, SendFriendRequestUseCase sendFriendRequestUseCase, AcceptFriendRequestUseCase acceptFriendRequestUseCase,
+                            GetPendingInvitationsUseCase getPendingInvitationsUseCase, GetFriendsUseCase getFriendsUseCase,
+                            RejectFriendRequestUseCase rejectFriendRequestUseCase,
+                            RemoveFriendUseCase removeFriendUseCase, RegisterUserUseCase registerUserUseCase,
+                            GetMyLobbyInvitationsUseCase getMyLobbyInvitationsUseCase,
+                            InvitePlayerToLobbyUseCase invitePlayerToLobbyUseCase) {
         this.searchPlayersUseCase = searchPlayersUseCase;
         this.sendFriendRequestUseCase = sendFriendRequestUseCase;
         this.acceptFriendRequestUseCase = acceptFriendRequestUseCase;
@@ -50,6 +58,7 @@ public class PlayerController {
         this.removeFriendUseCase = removeFriendUseCase;
         this.registerUserUseCase = registerUserUseCase;
         this.getMyLobbyInvitationsUseCase = getMyLobbyInvitationsUseCase;
+        this.invitePlayerToLobbyUseCase = invitePlayerToLobbyUseCase;
     }
 
     private UUID playerIdFromJwt(Jwt jwt) {
@@ -157,27 +166,38 @@ public class PlayerController {
     }
 
     @GetMapping("/lobby-invitations")
-    public ResponseEntity<List<LobbyResponse>> getMyLobbyInvitations(@AuthenticationPrincipal Jwt jwt) {
-        UUID playerId = playerIdFromJwt(jwt);
+    public ResponseEntity<List<LobbyInvitationDto>> getMyLobbyInvitations(
+            @AuthenticationPrincipal Jwt jwt) {
 
-        log.info("Player {} requesting their lobby invitations", playerId);
+        UUID playerId = UUID.fromString(jwt.getSubject());
 
         GetMyLobbyInvitationsQuery query = new GetMyLobbyInvitationsQuery(playerId);
-        List<Lobby> lobbies = getMyLobbyInvitationsUseCase.getMyLobbyInvitations(query);
+        List<LobbyInvitationDto> invitations =
+                getMyLobbyInvitationsUseCase.getMyLobbyInvitations(query);
 
-        List<LobbyResponse> response = lobbies.stream()
-                .map(lobby -> new LobbyResponse(
-                        lobby.id().uuid(),
-                        lobby.hostId().value(),
-                        lobby.gameId().uuid(),
-                        lobby.players().stream().map(PlayerId::value).toList(),
-                        lobby.invitedPlayers().stream().map(PlayerId::value).toList(),
-                        lobby.status().name()
-                ))
-                .toList();
+        return ResponseEntity.ok(invitations);
+    }
 
-        log.info("Returning {} lobby invitations for player {}", response.size(), playerId);
+    @PostMapping("/{friendId}/lobbyInvitations")
+    public ResponseEntity<Void> invitePlayerToLobby(
+            @AuthenticationPrincipal Jwt principal,
+            @PathVariable String friendId,
+            @RequestBody InviteToLobbyRequest request) {
 
-        return ResponseEntity.ok(response);
+        String hostId = principal.getSubject();
+
+        log.info("Host {} inviting player {} to lobby {}", hostId, friendId, request.lobbyId());
+
+        InvitePlayerToLobbyCommand command = new InvitePlayerToLobbyCommand(
+                request.lobbyId(),
+                hostId,
+                friendId
+        );
+
+        invitePlayerToLobbyUseCase.invitePlayer(command);
+
+        log.info("Successfully invited player {} to lobby {}", friendId, request.lobbyId());
+
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 }

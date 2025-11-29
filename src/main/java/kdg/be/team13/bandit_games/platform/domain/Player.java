@@ -11,8 +11,8 @@ public class Player {
     private String username;
     private List<GameId> favouriteGames = new ArrayList<>();
     private List<AchievementId> favouriteAchievements = new ArrayList<>();
-    private List<UUID> friends = new ArrayList<>();
-    private List<UUID> pendingInvitations = new ArrayList<>();
+    private List<PlayerId> friends = new ArrayList<>();
+    private List<PlayerId> pendingInvitations = new ArrayList<>();
     private List<UUID> lobbyInvitations = new ArrayList<>();
 
 
@@ -23,7 +23,10 @@ public class Player {
         this.name = name;
     }
 
-    public Player(PlayerId id, String name, String surname, String username, List<GameId> favouriteGames, List<AchievementId> favouriteAchievements, List<UUID> friends, List<UUID> pendingInvitations, List<UUID> lobbyInvitations) {
+    public Player(PlayerId id, String name, String surname, String username, List<GameId> favouriteGames,
+                  List<AchievementId> favouriteAchievements,
+                  List<PlayerId> friends, List<PlayerId> pendingInvitations,
+                  List<UUID> lobbyInvitations) {
         this.id = id;
         this.name = name;
         this.surname = surname;
@@ -43,16 +46,16 @@ public class Player {
         if (targetPlayer.id.value().equals(this.id.value())) {
             throw new IllegalArgumentException("Cannot send friend request to yourself");
         }
-        if (this.friends.contains(targetPlayer.id.value())) {
+        if (this.friends.contains(targetPlayer.id)){
             throw new IllegalArgumentException("Already friends with this player");
         }
-        if (targetPlayer.pendingInvitations.contains(this.id.value())) {
+        if (targetPlayer.pendingInvitations.contains(this.id)){
             throw new IllegalArgumentException("Friend request already sent and pending!");
         }
-        targetPlayer.pendingInvitations.add(this.id.value());
+        targetPlayer.pendingInvitations.add(this.id);
     }
 
-    public void acceptFriendRequest(UUID senderId) {
+    public void acceptFriendRequest(PlayerId senderId) {
         if (!this.pendingInvitations.contains(senderId)){
             throw new IllegalArgumentException("No pending invitation from this player");
         }
@@ -62,7 +65,7 @@ public class Player {
         }
     }
 
-    public void declineFriendRequest(UUID senderId) {
+    public void declineFriendRequest(PlayerId senderId) {
         if (!this.pendingInvitations.contains(senderId)) {
             throw new IllegalArgumentException("No pending invitation from this player");
         }
@@ -70,7 +73,7 @@ public class Player {
         this.pendingInvitations.remove(senderId);
     }
 
-    public void addFriend(UUID friendId) {
+    public void addFriend(PlayerId friendId) {
         if (friendId.equals(this.id.value())){
             throw new IllegalArgumentException("Cannot add yourself as friend");
         }
@@ -80,7 +83,7 @@ public class Player {
         friends.add(friendId);
     }
 
-    public void removeFriend(UUID friendId) {
+    public void removeFriend(PlayerId friendId) {
         if (!friends.contains(friendId)) {
             throw new IllegalArgumentException("Not friends with this player");
         }
@@ -104,14 +107,21 @@ public class Player {
     }
 
     public void acceptLobbyInvitation(UUID lobbyId) {
+        if (!hasLobbyInvitation(lobbyId)){
+            throw new IllegalStateException("Player does not have invitation to this lobby");
+        }
+
         if (!lobbyInvitations.contains(lobbyId)) {
             throw new IllegalArgumentException("No lobby invitation found");
         }
         lobbyInvitations.remove(lobbyId);
-        // Join logic będzie w use case
     }
 
-    public void declineLobbyInvitation(UUID lobbyId) {
+    public void rejectLobbyInvitation(UUID lobbyId) {
+        if (!hasLobbyInvitation(lobbyId)) {
+            throw new IllegalStateException("Player does not have invitation to this lobby");
+        }
+
         if (!lobbyInvitations.contains(lobbyId)) {
             throw new IllegalArgumentException("No lobby invitation found");
         }
@@ -121,7 +131,6 @@ public class Player {
     public boolean hasLobbyInvitation(UUID lobbyId) {
         return lobbyInvitations.contains(lobbyId);
     }
-
 
     public List<UUID> getLobbyInvitations() {
         return lobbyInvitations;
@@ -143,11 +152,11 @@ public class Player {
         return username;
     }
 
-    public List<UUID> getPendingInvitations() {
+    public List<PlayerId> getPendingInvitations() {
         return new ArrayList<>(pendingInvitations);
     }
 
-    public List<UUID> getFriends() {
+    public List<PlayerId> getFriends() {
         return new ArrayList<>(friends);
     }
 

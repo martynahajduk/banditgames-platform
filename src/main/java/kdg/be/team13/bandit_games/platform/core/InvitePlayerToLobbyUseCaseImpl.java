@@ -57,7 +57,7 @@ public class InvitePlayerToLobbyUseCaseImpl implements InvitePlayerToLobbyUseCas
             throw new IllegalStateException("Can only invite friends to lobby");
         }
 
-        lobby.invite(new PlayerId(command.friendId()));
+        lobby.invite(PlayerId.of(command.friendId()));
 
         friend.receiveLobbyInvitation(command.lobbyId());
 

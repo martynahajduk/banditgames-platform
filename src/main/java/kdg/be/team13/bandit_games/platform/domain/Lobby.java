@@ -2,11 +2,9 @@ package kdg.be.team13.bandit_games.platform.domain;
 
 import kdg.be.team13.bandit_games.common.DomainEvent;
 import kdg.be.team13.bandit_games.common.GameStartedEvent;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 public class Lobby {
 
@@ -87,6 +85,7 @@ public class Lobby {
             return; // already joined
 
         players.add(playerId);
+        invitedPlayers.remove(playerId);
 
         if (players.size() == maxPlayers) {
             status = LobbyStatus.READY;
@@ -148,6 +147,14 @@ public class Lobby {
             ));
         status = LobbyStatus.STARTED;
 
+    }
+
+    public void removeInvitation(PlayerId playerId) {
+        if (!invitedPlayers.contains(playerId)) {
+            throw new IllegalArgumentException("Player is not invited to this lobby.");
+        }
+
+        invitedPlayers.remove(playerId);
     }
 
 
