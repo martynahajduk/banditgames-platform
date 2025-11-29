@@ -33,8 +33,8 @@ public class RegisterUserUseCaseImpl implements RegisterUserUseCase {
         Player player = new Player(
                 PlayerId.of(command.id()),
                 command.username(),
-                command.name(),
-                command.surname()
+                command.surname(),
+                command.name()
         );
 
         savePlayerPort.save(player);

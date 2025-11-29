@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.platform.domain.Lobby;
 import kdg.be.team13.bandit_games.platform.domain.Player;
 import kdg.be.team13.bandit_games.platform.domain.PlayerId;
+import kdg.be.team13.bandit_games.platform.exceptions.PlayerNotFoundException;
 import kdg.be.team13.bandit_games.platform.port.in.commands.AcceptLobbyInvitationCommand;
 import kdg.be.team13.bandit_games.platform.port.in.commands.AcceptLobbyInvitationUseCase;
 import kdg.be.team13.bandit_games.platform.port.out.LoadLobbyPort;
@@ -47,13 +48,10 @@ public class AcceptLobbyInvitationUseCaseImpl implements AcceptLobbyInvitationUs
                 .orElseThrow(() -> new IllegalArgumentException("Lobby not found"));
 
         Player player = loadPlayerPort.loadPlayer(command.playerId())
-                .orElseThrow(() -> new IllegalArgumentException("Player not found"));
+                .orElseThrow(() -> new PlayerNotFoundException("Player not found"));
 
-        if (!player.hasLobbyInvitation(command.lobbyId())) {
-            throw new IllegalStateException("Player does not have invitation to this lobby");
-        }
 
-        lobby.join(new PlayerId(command.playerId()));
+        lobby.join(PlayerId.of(command.playerId()));
 
         player.acceptLobbyInvitation(command.lobbyId());
 

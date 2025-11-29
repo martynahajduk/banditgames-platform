@@ -104,6 +104,10 @@ public class Player {
     }
 
     public void acceptLobbyInvitation(UUID lobbyId) {
+        if (!hasLobbyInvitation(lobbyId)){
+            throw new IllegalStateException("Player does not have invitation to this lobby");
+        }
+
         if (!lobbyInvitations.contains(lobbyId)) {
             throw new IllegalArgumentException("No lobby invitation found");
         }
@@ -111,6 +115,10 @@ public class Player {
     }
 
     public void rejectLobbyInvitation(UUID lobbyId) {
+        if (!hasLobbyInvitation(lobbyId)) {
+            throw new IllegalStateException("Player does not have invitation to this lobby");
+        }
+
         if (!lobbyInvitations.contains(lobbyId)) {
             throw new IllegalArgumentException("No lobby invitation found");
         }
