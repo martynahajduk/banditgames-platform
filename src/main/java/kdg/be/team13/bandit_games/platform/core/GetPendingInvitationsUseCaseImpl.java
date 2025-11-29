@@ -2,6 +2,7 @@ package kdg.be.team13.bandit_games.platform.core;
 
 import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.platform.domain.Player;
+import kdg.be.team13.bandit_games.platform.domain.PlayerId;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetPendingInvitationsQuery;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.GetPendingInvitationsUseCase;
 import kdg.be.team13.bandit_games.platform.port.out.LoadPlayerPort;
@@ -29,14 +30,14 @@ public class GetPendingInvitationsUseCaseImpl implements GetPendingInvitationsUs
         Player player = loadPlayerPort.loadPlayer(query.playerId())
                 .orElseThrow(() -> new IllegalArgumentException("Player not found: " + query.playerId()));
 
-        List<UUID> senderIds = player.getPendingInvitations();
+        List<PlayerId> senderIds = player.getPendingInvitations();
         log.info("pending invitations {}", senderIds);
         if (senderIds.isEmpty()) {
             return List.of();
         }
         List<Player> senders = new ArrayList<>();
-        for (UUID senderId : senderIds) {
-            loadPlayerPort.loadPlayer(senderId).ifPresent(senders::add);
+        for (PlayerId senderId : senderIds) {
+            loadPlayerPort.loadPlayer(senderId.value()).ifPresent(senders::add);
         }
         return senders;
     }

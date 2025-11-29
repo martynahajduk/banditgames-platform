@@ -38,9 +38,9 @@ public class AcceptFriendRequestUseCaseImpl implements AcceptFriendRequestUseCas
         log.error("receiver current pending requests: {}", receiver.getPendingInvitations());
         log.error("sender id: {}", sender.getId().value());
 
-        receiver.acceptFriendRequest(sender.getId().value());
+        receiver.acceptFriendRequest(sender.getId());
 
-        sender.addFriend(receiver.getId().value());
+        sender.addFriend(receiver.getId());
 
         savePlayerPort.save(receiver);
         savePlayerPort.save(sender);
