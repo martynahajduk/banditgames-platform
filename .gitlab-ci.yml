@@ -13,9 +13,9 @@ cache:
 # Build: compile + create jar
 build_backend:
   stage: build
-  image: gradle:8.10.2-jdk21
+  image: eclipse-temurin:25-jdk
   script:
-    - gradle clean build -x test
+    - ./gradlew clean build -x test
   artifacts:
     paths:
       - build/libs/*.jar
