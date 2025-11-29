@@ -24,10 +24,18 @@ build_backend:
 test_backend:
   stage: test
   image: eclipse-temurin:25-jdk
+  services:
+    - name: postgres:17.6-alpine
+      alias: db
+  variables:
+    POSTGRES_USER: user
+    POSTGRES_PASSWORD: password
+    POSTGRES_DB: postgres
   script:
     - ./gradlew test
   needs:
     - build_backend
+
 
 # Deploy: build & push Docker image of the backend
 deploy_backend:
