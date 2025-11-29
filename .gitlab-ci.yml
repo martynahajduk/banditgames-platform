@@ -33,6 +33,10 @@ test_backend:
     POSTGRES_DB: postgres
   script:
     - ./gradlew test
+  artifacts:
+    reports:
+      junit:
+        - build/test-results/test/*.xml
   needs:
     - build_backend
 
