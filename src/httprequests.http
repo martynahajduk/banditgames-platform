@@ -1,28 +1,27 @@
-### Get access token with admin user
-
-POST http://localhost:8180/realms/banditgames/protocol/openid-connect/token HTTP/1.1
+@client_id = backend-client
+# Retrieved from "Clients" -> spring-client -> "Credentials" -> "Client Secret"
+@client_secret = euh9n0EOz52GYUWLrReSKaIItHK0DEXi
+@username = player
+@password = player
+###
+POST http://localhost:8180/realms/banditgames/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
-client_id=backend-client&client_secret=q3dDa98jrg3ElL3d9O2AxmLYmjmzLXKI&username=player2&password=1234&grant_type=password&scope=openid
+client_id={{client_id}}&client_secret={{client_secret}}&username={{username}}&password={{password}}&grant_type=password
 
-//saving the access token
 > {%
-    client.global.set("access_token", response.body.access_token);
+    client.global.set("accessToken", response.body.access_token);
 %}
-
-
 ###
 
-
-
 ###
-
-POST http://localhost:8080/api/tictactoe/359cdfc1-069d-477c-948a-3e8e5c08b8b4/move
+POST http://localhost:8080/api/tictactoe/74ac6565-1ef9-4497-94ba-0aa62a6b6411/move
 Content-Type: application/json
 Accept: application/json
+Authorization: Bearer {{accessToken}}
 
 {
-  "row": 0,
+  "row": 2,
   "col": 2
 }
 
@@ -31,19 +30,17 @@ POST http://localhost:8080/api/tictactoe/start
 Content-Type: application/json
 
 ###
-POST http://localhost:8080/api/players/friends/request
+POST http://localhost:8080/api/players/8f6c2c4e-1c4f-4c3c-b8e0-d1d4e62c99b5/friends/request
 Content-Type: application/json
-Authorization: Bearer {{access_token}}
 
 {
-  "targetUsername": "player2"
+  "targetUsername": "ivanP"
 }
 
 ###
 
 ###
-POST http://localhost:8080/api/players/friends/accept/b7a04b20-3f6c-4e6b-b391-78099d8ca086
-Authorization: Bearer {{access_token}}
+PATCH http://localhost:8080/api/players/3c791e2c-6c54-47c7-a2c8-1e7c28b8c0e2/friends/reject/8f6c2c4e-1c4f-4c3c-b8e0-d1d4e62c99b5
 
 
 

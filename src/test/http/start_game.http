@@ -20,5 +20,6 @@ Content-Type: application/json
 Authorization: Bearer {{accessToken}}
 
 {
-  "matchType": "HUMAN_VS_AI"
+  "matchType": "HUMAN_VS_AI",
+  "difficulty": "MEDIUM"
 }
