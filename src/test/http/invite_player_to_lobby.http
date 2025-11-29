@@ -1,8 +1,8 @@
 @client_id = backend-client
 # Retrieved from "Clients" -> spring-client -> "Credentials" -> "Client Secret"
 @client_secret = 45RviaZ1j188nGWTTromN7wZlIbnk0FV
-@username = test
-@password = test
+@username = player2
+@password = player2
 
 ###
 POST http://localhost:8180/realms/banditgames/protocol/openid-connect/token
@@ -15,9 +15,18 @@ client_id={{client_id}}&client_secret={{client_secret}}&username={{username}}&pa
 %}
 
 ### invite
-POST http://localhost:8080/api/lobbies/6b781fe2-3221-4e14-a13a-224007790552/invite/b09a25fa-909e-4469-b821-33b0e375b067
+POST http://localhost:8080/api/lobbies/3d309c3e-02bf-4c6b-b027-ef5fc9923cf9/invite/b09a25fa-909e-4469-b821-33b0e375b067
 Authorization: Bearer {{accessToken}}
 
 ### get lobby invitations
 GET http://localhost:8080/api/players/lobby-invitations
 Authorization: Bearer {{accessToken}}
+
+### accept invitation
+POST http://localhost:8080/api/lobbies/3d309c3e-02bf-4c6b-b027-ef5fc9923cf9/accept
+Authorization: Bearer {{accessToken}}
+
+### reject invitation
+POST http://localhost:8080/api/lobbies/3d309c3e-02bf-4c6b-b027-ef5fc9923cf9/reject
+Authorization: Bearer {{accessToken}}
+

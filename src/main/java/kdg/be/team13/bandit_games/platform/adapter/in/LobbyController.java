@@ -7,9 +7,7 @@ import kdg.be.team13.bandit_games.platform.adapter.in.responses.LobbyResponse;
 import kdg.be.team13.bandit_games.platform.domain.Lobby;
 import kdg.be.team13.bandit_games.platform.domain.MatchType;
 import kdg.be.team13.bandit_games.platform.domain.PlayerId;
-import kdg.be.team13.bandit_games.platform.port.in.commands.CreateLobbyCommand;
-import kdg.be.team13.bandit_games.platform.port.in.commands.InvitePlayerToLobbyCommand;
-import kdg.be.team13.bandit_games.platform.port.in.commands.StartGameCommand;
+import kdg.be.team13.bandit_games.platform.port.in.commands.*;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.CreateLobbyUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.InvitePlayerToLobbyUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.StartGameUseCase;
@@ -30,13 +28,17 @@ public class LobbyController {
     private final CreateLobbyUseCase createLobbyUseCase;
     private final StartGameUseCase startGameUseCase;
     private final InvitePlayerToLobbyUseCase invitePlayerToLobbyUseCase;
+    private final AcceptLobbyInvitationUseCase acceptLobbyInvitationUseCase;
+    private final RejectLobbyInvitationUseCase rejectLobbyInvitationUseCase;
 
     private static final Logger log = LoggerFactory.getLogger(LobbyController.class);
 
-    public LobbyController(CreateLobbyUseCase createLobbyUseCase, StartGameUseCase startGameUseCase, InvitePlayerToLobbyUseCase invitePlayerToLobbyUseCase) {
+    public LobbyController(CreateLobbyUseCase createLobbyUseCase, StartGameUseCase startGameUseCase, InvitePlayerToLobbyUseCase invitePlayerToLobbyUseCase, AcceptLobbyInvitationUseCase acceptLobbyInvitationUseCase, RejectLobbyInvitationUseCase rejectLobbyInvitationUseCase) {
         this.createLobbyUseCase = createLobbyUseCase;
         this.startGameUseCase = startGameUseCase;
         this.invitePlayerToLobbyUseCase = invitePlayerToLobbyUseCase;
+        this.acceptLobbyInvitationUseCase = acceptLobbyInvitationUseCase;
+        this.rejectLobbyInvitationUseCase = rejectLobbyInvitationUseCase;
     }
 
     @PostMapping
@@ -77,4 +79,49 @@ public class LobbyController {
 
         return ResponseEntity.ok().build();
     }
+
+    @PostMapping("/{lobbyId}/reject")
+    public ResponseEntity<Void> rejectLobbyInvitation(
+            @AuthenticationPrincipal Jwt principal,
+            @PathVariable UUID lobbyId) {
+
+        UUID playerId = UUID.fromString(principal.getSubject());
+
+        log.info("Player {} rejecting invitation to lobby {}", playerId, lobbyId);
+
+        RejectLobbyInvitationCommand command = new RejectLobbyInvitationCommand(
+                lobbyId,
+                playerId
+        );
+
+        rejectLobbyInvitationUseCase.rejectInvitation(command);
+
+        log.info("Player {} rejected invitation to lobby {}", playerId, lobbyId);
+
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{lobbyId}/accept")
+    public ResponseEntity<Void> acceptLobbyInvitation(
+            @AuthenticationPrincipal Jwt principal,
+            @PathVariable UUID lobbyId) {
+
+        UUID playerId = UUID.fromString(principal.getSubject());
+
+        log.info("Player {} accepting invitation to lobby {}", playerId, lobbyId);
+
+        AcceptLobbyInvitationCommand command = new AcceptLobbyInvitationCommand(
+                lobbyId,
+                playerId
+        );
+
+        acceptLobbyInvitationUseCase.acceptInvitation(command);
+
+        log.info("Player {} successfully joined lobby {}", playerId, lobbyId);
+
+        return ResponseEntity.ok().build();
+    }
+
+
+
 }

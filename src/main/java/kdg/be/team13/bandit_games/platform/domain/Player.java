@@ -108,10 +108,9 @@ public class Player {
             throw new IllegalArgumentException("No lobby invitation found");
         }
         lobbyInvitations.remove(lobbyId);
-        // Join logic będzie w use case
     }
 
-    public void declineLobbyInvitation(UUID lobbyId) {
+    public void rejectLobbyInvitation(UUID lobbyId) {
         if (!lobbyInvitations.contains(lobbyId)) {
             throw new IllegalArgumentException("No lobby invitation found");
         }
@@ -121,7 +120,6 @@ public class Player {
     public boolean hasLobbyInvitation(UUID lobbyId) {
         return lobbyInvitations.contains(lobbyId);
     }
-
 
     public List<UUID> getLobbyInvitations() {
         return lobbyInvitations;

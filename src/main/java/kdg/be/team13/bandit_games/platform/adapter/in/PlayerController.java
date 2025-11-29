@@ -8,6 +8,7 @@ import kdg.be.team13.bandit_games.platform.domain.Lobby;
 import kdg.be.team13.bandit_games.platform.domain.Player;
 import kdg.be.team13.bandit_games.platform.domain.PlayerId;
 import kdg.be.team13.bandit_games.platform.port.in.commands.*;
+import kdg.be.team13.bandit_games.platform.port.in.dto.LobbyInvitationDto;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetFriendsQuery;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetMyLobbyInvitationsQuery;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetPendingInvitationsQuery;
@@ -157,27 +158,15 @@ public class PlayerController {
     }
 
     @GetMapping("/lobby-invitations")
-    public ResponseEntity<List<LobbyResponse>> getMyLobbyInvitations(@AuthenticationPrincipal Jwt jwt) {
-        UUID playerId = playerIdFromJwt(jwt);
+    public ResponseEntity<List<LobbyInvitationDto>> getMyLobbyInvitations(
+            @AuthenticationPrincipal Jwt jwt) {
 
-        log.info("Player {} requesting their lobby invitations", playerId);
+        UUID playerId = UUID.fromString(jwt.getSubject());
 
         GetMyLobbyInvitationsQuery query = new GetMyLobbyInvitationsQuery(playerId);
-        List<Lobby> lobbies = getMyLobbyInvitationsUseCase.getMyLobbyInvitations(query);
+        List<LobbyInvitationDto> invitations =
+                getMyLobbyInvitationsUseCase.getMyLobbyInvitations(query);
 
-        List<LobbyResponse> response = lobbies.stream()
-                .map(lobby -> new LobbyResponse(
-                        lobby.id().uuid(),
-                        lobby.hostId().value(),
-                        lobby.gameId().uuid(),
-                        lobby.players().stream().map(PlayerId::value).toList(),
-                        lobby.invitedPlayers().stream().map(PlayerId::value).toList(),
-                        lobby.status().name()
-                ))
-                .toList();
-
-        log.info("Returning {} lobby invitations for player {}", response.size(), playerId);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(invitations);
     }
 }

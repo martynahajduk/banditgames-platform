@@ -87,6 +87,7 @@ public class Lobby {
             return; // already joined
 
         players.add(playerId);
+        invitedPlayers.remove(playerId);
 
         if (players.size() == maxPlayers) {
             status = LobbyStatus.READY;
@@ -136,6 +137,14 @@ public class Lobby {
                 players.stream().map(PlayerId::value).toList(),
                 matchType.name()
         ));
+    }
+
+    public void removeInvitation(PlayerId playerId) {
+        if (!invitedPlayers.contains(playerId)) {
+            throw new IllegalArgumentException("Player is not invited to this lobby.");
+        }
+
+        invitedPlayers.remove(playerId);
     }
 
 
