@@ -1,15 +1,23 @@
 package kdg.be.team13.bandit_games.game.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 import kdg.be.team13.bandit_games.common.GameStartedEvent;
 import jakarta.transaction.Transactional;
+import kdg.be.team13.bandit_games.common.MoveMadeEvent;
+import kdg.be.team13.bandit_games.game.controller.AiMoveEventPublisher;
 import kdg.be.team13.bandit_games.game.domain.*;
 import kdg.be.team13.bandit_games.game.domain.enums.*;
 import kdg.be.team13.bandit_games.game.exceptions.GameNotFoundException;
 import kdg.be.team13.bandit_games.game.repository.TicTacToeRepository;
+import kdg.be.team13.bandit_games.game.service.dto.AIMoveDto;
 import kdg.be.team13.bandit_games.game.service.dto.GameState;
 import kdg.be.team13.bandit_games.game.service.dto.MoveDTO;
+import kdg.be.team13.bandit_games.game.service.dto.SimulationResult;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -21,12 +29,16 @@ public class GameService {
     private final TicTacToeRepository repository;
     private final GameEngine gameEngine; // port to Python game engine
     private final AgentEngine agentEngine;
+    private final AiMoveEventPublisher aiMoveEventPublisher;
+    private final ObjectMapper objectMapper;
 
 
-    public GameService(TicTacToeRepository repository, GameEngine gameEngine, AgentEngine agentEngine) {
+    public GameService(TicTacToeRepository repository, GameEngine gameEngine, AgentEngine agentEngine, AiMoveEventPublisher aiMoveEventPublisher, ObjectMapper objectMapper) {
         this.repository = repository;
         this.gameEngine = gameEngine;
         this.agentEngine = agentEngine;
+        this.aiMoveEventPublisher = aiMoveEventPublisher;
+        this.objectMapper = objectMapper;
     }
 
     public void startGame(GameStartedEvent event) {
@@ -77,6 +89,7 @@ public class GameService {
 
         // 4. If next player is AI, let them make their move
         applyAIMoveIfNeeded(gameSession);
+
 
         repository.save(gameSession);
 
@@ -214,5 +227,113 @@ public class GameService {
         return repository.findById(gameSessionId).orElseThrow(
                 () -> new GameNotFoundException("Game session" + gameSessionId + " not found!"));
     }
+
+    public SimulationResult simulateAIVsAI(int iterations, String difficulty) throws JsonProcessingException {
+
+        int aiXWins = 0;
+        int aiOWins = 0;
+        int draws = 0;
+
+        AiDifficulty aiDifficulty = AiDifficulty.valueOf(difficulty);
+
+        for (int i = 0; i < iterations; i++) {
+
+            // --- 1. Create synthetic game session (NOT saved to DB)
+            UUID simulationSessionId = UUID.randomUUID();
+
+            Board board = new Board();
+            BoardConverter.to2d(board);
+
+
+            Player aiX = Player.ai(Mark.X, aiDifficulty);
+            Player aiO = Player.ai(Mark.O, aiDifficulty);
+
+            List<Player> players = List.of(aiX, aiO);
+            Player current = aiX;
+
+            GameSession session = new GameSession(
+                    GameStatus.IN_PROGRESS,
+                    board,
+                    players,
+                    current
+            );
+
+            // --- 2. Play until FINISHED
+            while (session.getStatus() != GameStatus.FINISHED) {
+
+                // Build state for agent
+                List<Move> legalMoves = getLegalMoves(session.getBoard(), session.getCurrentPlayer());
+                GameState state = GameState.from(session, legalMoves);
+
+                // AI selects move + metadata
+                AIMoveDto aiMove = agentEngine.moveFull(state, current.getAiDifficulty());
+
+                // Apply move through Python game engine
+                GameState updatedState = gameEngine.applyMove(
+                        state,
+                        aiMove.toMoveDTO() // convert down to MoveDTO
+                );
+
+                // Update the local Java session
+                applyUpdatedState(session, updatedState);
+                updateStatus(session, updatedState);
+                updateOutcome(session, updatedState);
+
+                // --- 3. Publish the AI move event for logging ONLY IN AI VS AI
+                aiMoveEventPublisher.publish(new MoveMadeEvent(
+                        simulationSessionId,
+                        current.getPlayerId(),
+                        current.getMark().name(),
+                        objectMapper.writeValueAsString(board),
+                         objectMapper.writeValueAsString(legalMoves),
+                        objectMapper.writeValueAsString(aiMove),
+                        updatedState.gameStatus(),
+                        LocalDateTime.now(),
+
+                        aiMove.mctsIterations(),
+                        aiMove.explorationConstant(),
+                        objectMapper.writeValueAsString(aiMove.visitCountsJson()),
+                        objectMapper.writeValueAsString(aiMove.actionScoresJson()),
+                        objectMapper.writeValueAsString(aiMove.policyVectorJson()),
+                        aiMove.bestVisitCount(),
+                        aiMove.bestQValue(),
+                        aiMove.moveConfidence(),
+                        aiMove.branchingFactor(),
+                        aiMove.exploredActions(),
+                        aiMove.mctsTreeSize(),
+                        aiMove.rolloutCount(),
+                        aiMove.rolloutDepthAverage(),
+                        aiMove.rolloutDepthMax(),
+                        aiMove.mctsSearchDurationMs(),
+                        aiMove.aiLatencyMs(),
+                        aiMove.aiDifficulty(),
+
+                        updatedState.outcome() != null ? updatedState.outcome().result() : null
+                ));
+
+                // Switch AI turn
+                current = session.getCurrentPlayer();
+            }
+
+            // --- 4. Determine winner
+            if (!session.getOutcomes().isEmpty()) {
+                Outcome result = session.getOutcomes().get(0);
+
+                if (result.getResult() == GameResult.WIN) {
+                    if (result.getPlayer_outcome().getMark() == Mark.X) aiXWins++;
+                    else aiOWins++;
+                } else {
+                    draws++;
+                }
+            } else {
+                draws++;
+            }
+        }
+
+        // --- 5. Return aggregated results
+        return new SimulationResult(aiXWins, aiOWins, draws);
+    }
+
+
 
 }
