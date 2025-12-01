@@ -1,8 +1,8 @@
 @client_id = backend-client
 # Retrieved from "Clients" -> spring-client -> "Credentials" -> "Client Secret"
-@client_secret = rK0gLCxCOCnrcTjSJmkLuJp0HytqUDd0
-@username = player
-@password = player
+@client_secret = 45RviaZ1j188nGWTTromN7wZlIbnk0FV
+@username = player2
+@password = player2
 
 POST http://localhost:8180/realms/banditgames/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
@@ -23,11 +23,11 @@ Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
-  "targetUsername": "player"
+  "targetUsername": "test"
 }
 
 ###
-POST http://localhost:8080/api/players/friends/accept/3ba0298e-8d8a-4824-9831-7a9098872536
+POST http://localhost:8080/api/players/friends/accept/e7c4c91e-8ce6-4b75-8b11-da9d4d44eb39
 Authorization: Bearer {{accessToken}}
 
 ###

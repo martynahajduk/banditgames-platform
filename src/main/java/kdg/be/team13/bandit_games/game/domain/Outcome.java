@@ -2,6 +2,7 @@ package kdg.be.team13.bandit_games.game.domain;
 
 
 import jakarta.persistence.*;
+import kdg.be.team13.bandit_games.game.domain.enums.GameResult;
 
 import java.util.UUID;
 
@@ -16,6 +17,8 @@ public class Outcome {
     @Enumerated(EnumType.STRING)
     private GameResult result;
 
+    @ManyToOne
+    @JoinColumn(name = "playerId")
     private Player player_outcome; // null if draw or none
 
 
@@ -28,8 +31,6 @@ public class Outcome {
     public Outcome() {
 
     }
-
-
 
     public GameResult getResult() {
         return result;

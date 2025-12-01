@@ -2,6 +2,7 @@ package kdg.be.team13.bandit_games.platform.core;
 
 import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.platform.domain.Player;
+import kdg.be.team13.bandit_games.platform.domain.PlayerId;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetFriendsQuery;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.GetFriendsUseCase;
 import kdg.be.team13.bandit_games.platform.port.out.LoadPlayerPort;
@@ -25,15 +26,15 @@ public class GetFriendsUseCaseImpl implements GetFriendsUseCase {
         Player player = loadPlayerPort.loadPlayer(query.playerId())
                 .orElseThrow(() -> new IllegalArgumentException("Player not found: " + query.playerId()));
 
-        List<UUID> friendIds = player.getFriends();
+        List<PlayerId> friendIds = player.getFriends();
 
         if (friendIds.isEmpty()) {
             return List.of();
         }
 
         List<Player> friends = new ArrayList<>();
-        for (UUID friendId : friendIds) {
-            loadPlayerPort.loadPlayer(friendId).ifPresent(friends::add);
+        for (PlayerId friendId : friendIds) {
+            loadPlayerPort.loadPlayer(friendId.value()).ifPresent(friends::add);
         }
 
         return friends;

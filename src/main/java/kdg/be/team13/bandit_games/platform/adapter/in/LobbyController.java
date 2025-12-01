@@ -3,16 +3,24 @@ package kdg.be.team13.bandit_games.platform.adapter.in;
 import kdg.be.team13.bandit_games.platform.adapter.in.requests.CreateLobbyRequest;
 import kdg.be.team13.bandit_games.platform.adapter.in.requests.StartGameRequest;
 import kdg.be.team13.bandit_games.platform.adapter.in.responses.LobbyResponse;
+import kdg.be.team13.bandit_games.platform.domain.AiDifficulty;
 import kdg.be.team13.bandit_games.platform.domain.Lobby;
 import kdg.be.team13.bandit_games.platform.domain.MatchType;
 import kdg.be.team13.bandit_games.platform.domain.PlayerId;
-import kdg.be.team13.bandit_games.platform.port.in.commands.CreateLobbyCommand;
-import kdg.be.team13.bandit_games.platform.port.in.commands.StartGameCommand;
+import kdg.be.team13.bandit_games.platform.port.in.commands.*;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.CreateLobbyUseCase;
+import kdg.be.team13.bandit_games.platform.port.in.useCases.InvitePlayerToLobbyUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.StartGameUseCase;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
+
 
 @RestController
 @RequestMapping("/api/lobbies")
@@ -20,11 +28,16 @@ public class LobbyController {
 
     private final CreateLobbyUseCase createLobbyUseCase;
     private final StartGameUseCase startGameUseCase;
+    private final AcceptLobbyInvitationUseCase acceptLobbyInvitationUseCase;
+    private final RejectLobbyInvitationUseCase rejectLobbyInvitationUseCase;
 
+    private static final Logger log = LoggerFactory.getLogger(LobbyController.class);
 
-    public LobbyController(CreateLobbyUseCase createLobbyUseCase, StartGameUseCase startGameUseCase) {
+    public LobbyController(CreateLobbyUseCase createLobbyUseCase, StartGameUseCase startGameUseCase, InvitePlayerToLobbyUseCase invitePlayerToLobbyUseCase, AcceptLobbyInvitationUseCase acceptLobbyInvitationUseCase, RejectLobbyInvitationUseCase rejectLobbyInvitationUseCase) {
         this.createLobbyUseCase = createLobbyUseCase;
         this.startGameUseCase = startGameUseCase;
+        this.acceptLobbyInvitationUseCase = acceptLobbyInvitationUseCase;
+        this.rejectLobbyInvitationUseCase = rejectLobbyInvitationUseCase;
     }
 
     @PostMapping
@@ -40,6 +53,54 @@ public class LobbyController {
 
     @PostMapping("/{lobbyId}/start")
     public void startGame(@PathVariable UUID lobbyId, @RequestBody StartGameRequest request) {
-        startGameUseCase.startGame(new StartGameCommand(lobbyId, MatchType.valueOf(request.matchType())));
+        startGameUseCase.startGame(new StartGameCommand(lobbyId,
+                MatchType.valueOf(request.matchType()),
+                AiDifficulty.valueOf(request.difficulty())
+        ));
     }
+
+    @DeleteMapping("/{lobbyId}/lobbyInvitations")
+    public ResponseEntity<Void> rejectLobbyInvitation(
+            @AuthenticationPrincipal Jwt principal,
+            @PathVariable String lobbyId) {
+
+        String playerId = principal.getSubject();
+
+        log.info("Player {} rejecting invitation to lobby {}", playerId, lobbyId);
+
+        RejectLobbyInvitationCommand command = new RejectLobbyInvitationCommand(
+                lobbyId,
+                playerId
+        );
+
+        rejectLobbyInvitationUseCase.rejectInvitation(command);
+
+        log.info("Player {} rejected invitation to lobby {}", playerId, lobbyId);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{lobbyId}/joinedPlayers")
+    public ResponseEntity<Void> acceptLobbyInvitation(
+            @AuthenticationPrincipal Jwt principal,
+            @PathVariable String lobbyId) {
+
+        String playerId = principal.getSubject();
+
+        log.info("Player {} accepting invitation to lobby {}", playerId, lobbyId);
+
+        AcceptLobbyInvitationCommand command = new AcceptLobbyInvitationCommand(
+                lobbyId,
+                playerId
+        );
+
+        acceptLobbyInvitationUseCase.acceptInvitation(command);
+
+        log.info("Player {} successfully joined lobby {}", playerId, lobbyId);
+
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+
+
 }

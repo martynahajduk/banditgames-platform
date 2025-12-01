@@ -23,10 +23,11 @@ public class PlayerMapper {
                 entity.getUsername(),
                 entity.getSurname(),
                 entity.getName(),
-                entity.getFriendIds(),
-                entity.getPendingInvitationIds(),
                 entity.getFavouriteGameIds().stream().map(GameId::new).toList(),
-                entity.getAchievementIds().stream().map(AchievementId::new).toList()
+                entity.getAchievementIds().stream().map(AchievementId::new).toList(),
+                entity.getFriendIds().stream().map(PlayerId::of).toList(),
+                entity.getPendingInvitationIds().stream().map(PlayerId::of).toList(),
+                entity.getLobbyInvitationIds()
         );
 
         return player;
@@ -42,7 +43,7 @@ public class PlayerMapper {
                 player.getUsername()
         );
 
-        entity.setFriendIds(new ArrayList<>(player.getFriends()));
+        entity.setFriendIds(new ArrayList<>(player.getFriends().stream().map(PlayerId::value).toList()));
 
         entity.setFavouriteGameIds(
                 player.getFavouriteGames().stream()
@@ -56,8 +57,8 @@ public class PlayerMapper {
                         .collect(Collectors.toList())
         );
 
-        entity.setPendingInvitationIds(new ArrayList<>(player.getPendingInvitations()));
-
+        entity.setPendingInvitationIds(new ArrayList<>(player.getPendingInvitations().stream().map(PlayerId::value).toList()));
+        entity.setLobbyInvitationIds(player.getLobbyInvitations());
         log.error("MAPPER toEntity - entity pending invitations: {}", entity.getPendingInvitationIds());
 
         return entity;

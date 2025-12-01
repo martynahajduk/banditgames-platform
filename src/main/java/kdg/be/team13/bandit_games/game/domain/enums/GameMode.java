@@ -1,4 +1,4 @@
-package kdg.be.team13.bandit_games.game.domain;
+package kdg.be.team13.bandit_games.game.domain.enums;
 
 public enum GameMode {
     HUMAN_VS_HUMAN,

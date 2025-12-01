@@ -2,11 +2,9 @@ package kdg.be.team13.bandit_games.platform.domain;
 
 import kdg.be.team13.bandit_games.common.DomainEvent;
 import kdg.be.team13.bandit_games.common.GameStartedEvent;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 public class Lobby {
 
@@ -40,8 +38,8 @@ public class Lobby {
         this.id = id;
         this.gameId = gameId;
         this.hostId = hostId;
-        this.players = players;
-        this.invitedPlayers = invitedPlayers;
+        this.players = new ArrayList<>(players);
+        this.invitedPlayers = new ArrayList<>(invitedPlayers);
     }
 
     public static Lobby create(PlayerId hostId, GameId gameId) {
@@ -87,6 +85,7 @@ public class Lobby {
             return; // already joined
 
         players.add(playerId);
+        invitedPlayers.remove(playerId);
 
         if (players.size() == maxPlayers) {
             status = LobbyStatus.READY;
@@ -126,16 +125,36 @@ public class Lobby {
     // START GAME
     // -------------------------
 
-    public void startGame(MatchType matchType) {
+    public void startGame(MatchType matchType, AiDifficulty  aiDifficulty) {
         if (status != LobbyStatus.READY)
             throw new IllegalStateException("Cannot start unless lobby is READY.");
 
+        if(matchType == MatchType.HUMAN_VS_AI || matchType == MatchType.AI_VS_AI){
+            String difficulty = aiDifficulty.toString();
+            events.add(new GameStartedEvent(
+                    LocalDateTime.now(),
+                    players.stream().map(PlayerId::value).toList(),
+                    matchType.name(),
+                    difficulty
+            ));
+        }
+        else
+            events.add(new GameStartedEvent(
+                    LocalDateTime.now(),
+                    players.stream().map(PlayerId::value).toList(),
+                    matchType.name(),
+                    null
+            ));
         status = LobbyStatus.STARTED;
-        events.add(new GameStartedEvent(
-                LocalDateTime.now(),
-                players.stream().map(PlayerId::value).toList(),
-                matchType.name()
-        ));
+
+    }
+
+    public void removeInvitation(PlayerId playerId) {
+        if (!invitedPlayers.contains(playerId)) {
+            throw new IllegalArgumentException("Player is not invited to this lobby.");
+        }
+
+        invitedPlayers.remove(playerId);
     }
 
 

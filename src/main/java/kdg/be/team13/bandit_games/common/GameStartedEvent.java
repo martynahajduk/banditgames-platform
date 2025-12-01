@@ -7,6 +7,7 @@ import java.util.UUID;
 public record GameStartedEvent(
         LocalDateTime eventPit,
         List<UUID> players,
-        String matchType
+        String matchType,
+        String aiDifficulty
 )implements DomainEvent {
 }

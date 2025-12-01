@@ -1,0 +1,57 @@
+stages:
+  - build
+  - test
+  - deploy
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+cache:
+  paths:
+    - .gradle/
+
+# Build: compile + create jar
+build_backend:
+  stage: build
+  image: eclipse-temurin:25-jdk
+  script:
+    - ./gradlew clean build -x test
+  artifacts:
+    paths:
+      - build/libs/*.jar
+
+# Test: unit + integration tests
+test_backend:
+  stage: test
+  image: eclipse-temurin:25-jdk
+  services:
+    - name: postgres:17.6-alpine
+      alias: db
+  variables:
+    POSTGRES_USER: user
+    POSTGRES_PASSWORD: password
+    POSTGRES_DB: postgres
+  script:
+    - ./gradlew test
+  artifacts:
+    reports:
+      junit:
+        - build/test-results/test/*.xml
+  needs:
+    - build_backend
+
+
+# Deploy: build & push Docker image of the backend
+deploy_backend:
+  stage: deploy
+  image: docker:27
+  services:
+    - docker:27-dind
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -t "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA"
+  needs:
+    - test_backend
+  only:
+    - main

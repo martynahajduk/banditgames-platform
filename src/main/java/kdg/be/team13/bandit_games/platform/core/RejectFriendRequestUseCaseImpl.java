@@ -32,7 +32,7 @@ public class RejectFriendRequestUseCaseImpl implements RejectFriendRequestUseCas
         //if we want to keep track of the pending requests for the sender as well
            //remove the receiver id from the sender pending requests and persist the sender
 
-        receiver.declineFriendRequest(sender.getId().value());
+        receiver.declineFriendRequest(sender.getId());
         savePlayerPort.save(receiver);
     }
 }

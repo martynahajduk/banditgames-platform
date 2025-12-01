@@ -3,7 +3,7 @@
 POST http://localhost:8180/realms/banditgames/protocol/openid-connect/token HTTP/1.1
 Content-Type: application/x-www-form-urlencoded
 
-client_id=backend-client&client_secret=aQxVrGOUhSMr9AvSCg6k8y46gq11bxdR&username=player&password=1234&grant_type=password&scope=openid
+client_id=backend-client&client_secret=q3dDa98jrg3ElL3d9O2AxmLYmjmzLXKI&username=player&password=1234&grant_type=password&scope=openid
 
 //saving the access token
 > {%
@@ -23,14 +23,14 @@ Content-Type: application/json
 Authorization: Bearer {{access_token}}
 
 {
-  "hostId": "1f055fef-3521-4826-8a90-d7d9a7641e6d",
+  "hostId": "b7a04b20-3f6c-4e6b-b391-78099d8ca086",
   "gameId": "2b055fef-3521-4826-8a90-d7d9a7641e6d"
 }
 
 ###
 
 ###
-POST http://localhost:8080/api/lobbies/99e4ddf7-d5a6-4cf6-9166-664de9eef9d0/start
+POST http://localhost:8080/api/lobbies/e6f01bf9-d61e-45ae-869d-de4e1f5774d1/start
 Accept: application/json
 Content-Type: application/json
 Authorization: Bearer {{access_token}}
@@ -39,3 +39,37 @@ Authorization: Bearer {{access_token}}
   "matchType": "HUMAN_VS_HUMAN"
 }
 ###
+
+###
+POST http://localhost:8080/api/players/2542e17f-ed5d-4ead-9c8d-387e411570f8/lobbyInvitations
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "lobbyId": "e6f01bf9-d61e-45ae-869d-de4e1f5774d1"
+}
+###
+
+###
+POST http://localhost:8080/api/players/2542e17f-ed5d-4ead-9c8d-387e411570f8/lobbyInvitations
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "lobbyId": "e6f01bf9-d61e-45ae-869d-de4e1f5774d1"
+}
+###
+
+###
+POST http://localhost:8080/api/players/2542e17f-ed5d-4ead-9c8d-387e411570f8/lobbyInvitations
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "lobbyId": "e6f01bf9-d61e-45ae-869d-de4e1f5774d1"
+}
+###
+

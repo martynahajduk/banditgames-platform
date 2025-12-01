@@ -1,8 +1,6 @@
 package kdg.be.team13.bandit_games.platform.core;
 
-import kdg.be.team13.bandit_games.common.GameStartedEvent;
 import kdg.be.team13.bandit_games.platform.domain.Lobby;
-import kdg.be.team13.bandit_games.platform.domain.LobbyId;
 import kdg.be.team13.bandit_games.platform.port.in.commands.StartGameCommand;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.StartGameUseCase;
 import kdg.be.team13.bandit_games.platform.port.out.LoadLobbyPort;
@@ -31,7 +29,7 @@ public class StartGameUseCaseImpl implements StartGameUseCase {
         Lobby lobby = loadLobbyPort.load(command.lobbyId())
                 .orElseThrow(() -> new IllegalArgumentException("Lobby not found"));
 
-       lobby.startGame(command.matchType());
+       lobby.startGame(command.matchType(),command.difficulty());
 
         saveLobbyPort.forEach(port -> port.save(lobby));
 
