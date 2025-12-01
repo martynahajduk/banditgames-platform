@@ -90,6 +90,12 @@ public class Player {
         friends.remove(friendId);
     }
 
+    public void addFavouriteGame(GameId gameId) {
+        if (!favouriteGames.contains(gameId))
+            favouriteGames.add(gameId);
+    }
+
+
     public boolean isFriendsWith(UUID friendId) {
         return friends.contains(friendId);
     }

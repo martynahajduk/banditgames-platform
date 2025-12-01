@@ -22,8 +22,8 @@ public class CreateGameUseCaseImpl implements CreateGameUseCase {
 
     @Override
     public void handle(CreateGameCommand command) {
-        log.info("Creating game: {}, {}", command.name(), command.description());
-        Game game = Game.create(command.name(), command.description());
+        log.info("Creating game: {}, {}, {}", command.name(), command.description(), command.imageUrl());
+        Game game = Game.create(command.name(), command.description(), command.imageUrl());
         saveGamePort.save(game);
     }
 }

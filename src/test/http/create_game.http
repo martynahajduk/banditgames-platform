@@ -1,6 +1,6 @@
 @client_id = backend-client
 # Retrieved from "Clients" -> spring-client -> "Credentials" -> "Client Secret"
-@client_secret = euh9n0EOz52GYUWLrReSKaIItHK0DEXi
+@client_secret = rK0gLCxCOCnrcTjSJmkLuJp0HytqUDd0
 @username = player
 @password = player
 
@@ -14,11 +14,11 @@ client_id={{client_id}}&client_secret={{client_secret}}&username={{username}}&pa
 %}
 
 ### Create a new game
-POST http://localhost:8080/games
+POST http://localhost:8080/api/games
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
-  "name": "Connect Four",
+  "name": "Random Game",
   "description": "A classic two-player connection game where players aim to align four tokens in a row."
 }
