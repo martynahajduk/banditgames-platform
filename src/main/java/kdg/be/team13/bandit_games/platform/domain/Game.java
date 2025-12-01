@@ -2,31 +2,42 @@ package kdg.be.team13.bandit_games.platform.domain;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class Game {
 
     private final GameId id;
     private String name;
-    private String description;
+    private String frontendUrl;
     private String imageUrl;
 
     private List<Achievement> achievements;
 
-    public Game(GameId id, String name, String description, String imageUrl, List<Achievement> achievements) {
+    public Game(GameId id, String name, String frontendUrl, String imageUrl, List<Achievement> achievements) {
         this.id = id;
         this.name = name;
-        this.description = description;
+        this.frontendUrl = frontendUrl;
         this.imageUrl = imageUrl;
         this.achievements = achievements;
     }
 
-    public static Game create(String name, String description, String imageUrl) {
+    public static Game create(String name, String frontendUrl, String imageUrl) {
         return new Game(
                 GameId.newId(),
                 name,
-                description,
+                frontendUrl,
                 imageUrl,
                 new ArrayList<>()
+        );
+    }
+
+    public static Game create(UUID id, String frontendUrl, String imageUrl, List<Achievement> achievements) {
+        return new Game(
+                GameId.of(id),
+                "NONE",
+                frontendUrl,
+                imageUrl,
+                new ArrayList<>(achievements)
         );
     }
 
@@ -40,7 +51,7 @@ public class Game {
 
     public GameId id() { return id; }
     public String name() { return name; }
-    public String description() { return description; }
+    public String frontendUrl() { return frontendUrl; }
 
     public String imageUrl() {
         return imageUrl;

@@ -33,6 +33,10 @@ dependencies {
     testImplementation("org.springframework.modulith:spring-modulith-starter-test")
     testImplementation("org.springframework.security:spring-security-test")
 
+
+    implementation("org.springframework.boot:spring-boot-starter-amqp")
+    implementation("org.springframework.modulith:spring-modulith-events-amqp")
+
 //    //parquet downloading
     implementation("org.apache.parquet:parquet-hadoop:1.15.2")
     implementation("org.apache.parquet:parquet-avro:1.15.2")

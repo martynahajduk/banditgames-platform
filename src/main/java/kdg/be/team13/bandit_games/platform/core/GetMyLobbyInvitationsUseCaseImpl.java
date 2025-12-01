@@ -59,7 +59,7 @@ public class GetMyLobbyInvitationsUseCaseImpl implements GetMyLobbyInvitationsUs
                             host.getUsername(),
                             lobby.gameId().uuid(),
                             game.name(),
-                            game.description(),
+                            game.frontendUrl(),
                             lobby.players().stream().map(PlayerId::value).toList(),
                             lobby.invitedPlayers().stream().map(PlayerId::value).toList(),
                             lobby.status().name()

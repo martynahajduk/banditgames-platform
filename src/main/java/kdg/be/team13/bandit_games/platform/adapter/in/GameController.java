@@ -4,8 +4,6 @@ import kdg.be.team13.bandit_games.platform.adapter.in.requests.AddAchievementReq
 import kdg.be.team13.bandit_games.platform.adapter.in.requests.CreateGameRequest;
 import kdg.be.team13.bandit_games.platform.adapter.in.responses.GameResponse;
 import kdg.be.team13.bandit_games.platform.domain.Game;
-import kdg.be.team13.bandit_games.platform.domain.GameId;
-import kdg.be.team13.bandit_games.platform.domain.PlayerId;
 import kdg.be.team13.bandit_games.platform.port.in.commands.AddAchievementCommand;
 import kdg.be.team13.bandit_games.platform.port.in.commands.AddFavouriteGameCommand;
 import kdg.be.team13.bandit_games.platform.port.in.commands.RemoveFavouriteGameCommand;
@@ -51,7 +49,7 @@ public class GameController {
                 .map(game -> new GameResponse(
                         game.id().uuid(),
                         game.name(),
-                        game.description(),
+                        game.frontendUrl(),
                         game.imageUrl()
                 ))
                 .toList();
@@ -82,7 +80,7 @@ public class GameController {
                 .map(game -> new GameResponse(
                         game.id().uuid(),
                         game.name(),
-                        game.description(),
+                        game.frontendUrl(),
                         game.imageUrl()
                 ))
                 .toList();

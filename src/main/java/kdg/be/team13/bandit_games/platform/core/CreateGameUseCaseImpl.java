@@ -2,6 +2,7 @@ package kdg.be.team13.bandit_games.platform.core;
 
 import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.platform.domain.Game;
+import kdg.be.team13.bandit_games.platform.domain.GameId;
 import kdg.be.team13.bandit_games.platform.port.in.commands.CreateGameCommand;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.CreateGameUseCase;
 import kdg.be.team13.bandit_games.platform.port.out.SaveGamePort;
@@ -22,8 +23,12 @@ public class CreateGameUseCaseImpl implements CreateGameUseCase {
 
     @Override
     public void handle(CreateGameCommand command) {
-        log.info("Creating game: {}, {}, {}", command.name(), command.description(), command.imageUrl());
-        Game game = Game.create(command.name(), command.description(), command.imageUrl());
+        Game game = new Game(
+                GameId.of(command.registrationId()),
+                command.frontendUrl(),
+                command.pictureUrl(),
+                command.achievements().stream().map(Ac)
+        );
         saveGamePort.save(game);
     }
 }

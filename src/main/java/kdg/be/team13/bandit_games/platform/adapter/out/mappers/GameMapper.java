@@ -19,7 +19,7 @@ public class GameMapper {
         GameJpaEntity entity = new GameJpaEntity(
                 game.id().uuid(),
                 game.name(),
-                game.description(),
+                game.frontendUrl(),
                 game.imageUrl(),
                 new ArrayList<>()
         );
@@ -51,7 +51,7 @@ public class GameMapper {
         return new Game(
                 new GameId(entity.getId()),
                 entity.getName(),
-                entity.getDescription(),
+                entity.getFrontendUrl(),
                 entity.getImageUrl(),
                 achievements
         );
