@@ -28,7 +28,7 @@ public class RemoveFriendUseCaseImpl implements RemoveFriendUseCase {
         Player friend = loadPlayerPort.loadPlayer(command.friendId())
                 .orElseThrow(() -> new IllegalArgumentException("Friend not found: " + command.friendId()));
 
-        if (!player.isFriendsWith(command.friendId())) {
+        if (!player.isFriendsWith(String.valueOf(command.friendId()))) {
             throw new IllegalArgumentException("Players are not friends");
         }
 

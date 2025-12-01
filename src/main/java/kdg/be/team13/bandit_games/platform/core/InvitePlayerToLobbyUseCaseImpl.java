@@ -53,7 +53,7 @@ public class InvitePlayerToLobbyUseCaseImpl implements InvitePlayerToLobbyUseCas
         Player friend = loadPlayerPort.loadPlayer(command.friendId())
                 .orElseThrow(() -> new IllegalArgumentException("Friend not found"));
 
-        if (!host.isFriendsWith(command.friendId())) {
+        if (!host.isFriendsWith(String.valueOf(command.friendId()))) {
             throw new IllegalStateException("Can only invite friends to lobby");
         }
 

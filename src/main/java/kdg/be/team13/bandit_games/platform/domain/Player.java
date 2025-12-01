@@ -96,9 +96,13 @@ public class Player {
     }
 
 
-    public boolean isFriendsWith(UUID friendId) {
-        return friends.contains(friendId);
-    }
+//    public boolean isFriendsWith(UUID friendId) {
+//        return friends.contains(friendId);
+//    }
+public boolean isFriendsWith(String friendId) {
+    return friends.stream()
+            .anyMatch(friend -> friend.value().toString().equals(friendId));
+}
 
     public void removeFavouriteGame(GameId gameId) {
         favouriteGames.remove(gameId);

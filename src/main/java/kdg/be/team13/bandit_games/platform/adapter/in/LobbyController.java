@@ -42,10 +42,10 @@ public class LobbyController {
 
     @PostMapping
     public LobbyResponse createLobby(
-//            @AuthenticationPrincipal Jwt principal,  // Keycloak!
+            @AuthenticationPrincipal Jwt principal,  // Keycloak!
             @RequestBody CreateLobbyRequest request) {
-//        UUID hostId = UUID.fromString(principal.getSubject()); // After adding Keycloak
-        UUID hostId = request.hostId();
+        UUID hostId = UUID.fromString(principal.getSubject()); // After adding Keycloak
+//        UUID hostId = request.hostId();
         Lobby lobby = createLobbyUseCase.createLobby(new CreateLobbyCommand(hostId, request.gameId()));
 
         return new LobbyResponse(lobby.id().uuid(), lobby.hostId().value(), lobby.gameId().uuid(), lobby.players().stream().map(PlayerId::value).toList(), lobby.invitedPlayers().stream().map(PlayerId::value).toList(), lobby.status().name());
