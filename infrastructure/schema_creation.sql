@@ -8,6 +8,13 @@ CREATE TABLE IF NOT EXISTS kdg_platform.games (
                        description TEXT
 );
 
+
+
+
+-- ALTER TABLE kdg_platform.event_publication
+-- ALTER COLUMN serialized_event TYPE TEXT;
+
+
 CREATE TABLE IF NOT EXISTS kdg_platform.achievements (
                               id UUID PRIMARY KEY,
                               game_id UUID NOT NULL REFERENCES kdg_platform.games(id) ON DELETE CASCADE,

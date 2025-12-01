@@ -1,6 +1,9 @@
 package kdg.be.team13.bandit_games.gameLogging.domain;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -22,12 +25,15 @@ public class AIGameplayLogEntry {
     private String currentPlayer;
 
     @Column(name = "board_state", columnDefinition = "jsonb", nullable = false)
+    @JdbcTypeCode(SqlTypes.JSON)
     private String boardStateJson;
 
     @Column(name = "legal_moves", columnDefinition = "jsonb", nullable = false)
+    @JdbcTypeCode(SqlTypes.JSON)
     private String legalMovesJson;
 
     @Column(name = "chosen_move", columnDefinition = "jsonb", nullable = false)
+    @JdbcTypeCode(SqlTypes.JSON)
     private String chosenMoveJson;
 
     @Column(name = "game_status", nullable = false)
@@ -50,12 +56,15 @@ public class AIGameplayLogEntry {
     private Double explorationConstant;
 
     @Column(name = "visit_counts", columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
     private String visitCountsJson;
 
     @Column(name = "action_scores", columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
     private String actionScoresJson;
 
     @Column(name = "policy_vector", columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
     private String policyVectorJson;
 
     @Column(name = "best_visit_count")

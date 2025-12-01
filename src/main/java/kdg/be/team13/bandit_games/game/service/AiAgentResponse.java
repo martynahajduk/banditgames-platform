@@ -62,17 +62,67 @@ public class AiAgentResponse {
         return chosenMove;
     }
 
-    public void setChosenMove(MoveDTO chosenMove) {
-        this.chosenMove = chosenMove;
-    }
-
     public Integer getMctsIterations() {
         return mctsIterations;
     }
 
-    public void setMctsIterations(Integer mctsIterations) {
-        this.mctsIterations = mctsIterations;
+    public Double getExplorationConstant() {
+        return explorationConstant;
     }
 
-    // Add other getters/setters if you need them for MCTS stats
+    public Map<String, Integer> getVisitCounts() {
+        return visitCounts;
+    }
+
+    public Map<String, Double> getActionScores() {
+        return actionScores;
+    }
+
+    public Map<String, Double> getPolicyVector() {
+        return policyVector;
+    }
+
+    public Integer getBestVisitCount() {
+        return bestVisitCount;
+    }
+
+    public Double getBestQValue() {
+        return bestQValue;
+    }
+
+    public Double getMoveConfidence() {
+        return moveConfidence;
+    }
+
+    public Integer getBranchingFactor() {
+        return branchingFactor;
+    }
+
+    public Integer getRolloutCount() {
+        return rolloutCount;
+    }
+
+    public Double getRolloutDepthAverage() {
+        return rolloutDepthAverage;
+    }
+
+    public Integer getRolloutDepthMax() {
+        return rolloutDepthMax;
+    }
+
+    public Integer getExploredActions() {
+        return exploredActions;
+    }
+
+    public Integer getMctsTreeSize() {
+        return mctsTreeSize;
+    }
+
+    public Integer getAiLatencyMs() {
+        return aiLatencyMs;
+    }
+
+    public Integer getMctsSearchDurationMs() {
+        return mctsSearchDurationMs;
+    }
 }

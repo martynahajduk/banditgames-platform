@@ -26,7 +26,7 @@ public class Player {
 
     protected Player() {}
 
-    private Player(UUID playerId, Mark mark, PlayerType type, AiDifficulty difficulty) {
+    public Player(UUID playerId, Mark mark, PlayerType type, AiDifficulty difficulty) {
         this.playerId = playerId;
         this.mark = mark;
         this.type = type;
@@ -59,7 +59,5 @@ public class Player {
     public PlayerType getType() { return type; }
     public AiDifficulty getAiDifficulty() { return aiDifficulty; }
 
-    public void setMark(Mark mark) {
-        this.mark = mark;
-    }
+
 }
