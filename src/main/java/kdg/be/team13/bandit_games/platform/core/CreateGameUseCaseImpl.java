@@ -7,13 +7,10 @@ import kdg.be.team13.bandit_games.platform.port.in.commands.CreateGameCommand;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.CreateGameUseCase;
 import kdg.be.team13.bandit_games.platform.port.out.SaveGamePort;
 import org.springframework.stereotype.Service;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Service
 @Transactional
 public class CreateGameUseCaseImpl implements CreateGameUseCase {
-    private static final Logger log = LoggerFactory.getLogger(CreateGameUseCaseImpl.class);
 
     private final SaveGamePort saveGamePort;
 
@@ -23,11 +20,13 @@ public class CreateGameUseCaseImpl implements CreateGameUseCase {
 
     @Override
     public void handle(CreateGameCommand command) {
-        Game game = new Game(
+        Game game = Game.create(
                 GameId.of(command.registrationId()),
+                command.name(),
+                command.description(),
                 command.frontendUrl(),
                 command.pictureUrl(),
-                command.achievements().stream().map(Ac)
+                command.achievements()
         );
         saveGamePort.save(game);
     }

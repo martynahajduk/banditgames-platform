@@ -10,7 +10,7 @@ public class Player {
     private String surname;
     private String username;
     private List<GameId> favouriteGames = new ArrayList<>();
-    private List<AchievementId> favouriteAchievements = new ArrayList<>();
+    private List<AchievementId> achievements = new ArrayList<>();
     private List<PlayerId> friends = new ArrayList<>();
     private List<PlayerId> pendingInvitations = new ArrayList<>();
     private List<UUID> lobbyInvitations = new ArrayList<>();
@@ -24,7 +24,7 @@ public class Player {
     }
 
     public Player(PlayerId id, String name, String surname, String username, List<GameId> favouriteGames,
-                  List<AchievementId> favouriteAchievements,
+                  List<AchievementId> achievements,
                   List<PlayerId> friends, List<PlayerId> pendingInvitations,
                   List<UUID> lobbyInvitations) {
         this.id = id;
@@ -32,7 +32,7 @@ public class Player {
         this.surname = surname;
         this.username = username;
         this.favouriteGames = favouriteGames;
-        this.favouriteAchievements = favouriteAchievements;
+        this.achievements = achievements;
         this.friends = friends;
         this.pendingInvitations = pendingInvitations;
         this.lobbyInvitations = lobbyInvitations;
@@ -134,6 +134,14 @@ public class Player {
         lobbyInvitations.remove(lobbyId);
     }
 
+    public void acquireAchievement(AchievementId achievementId) {
+        if (!achievements.contains(achievementId)){
+            achievements.add(achievementId);
+        }else{
+            throw new IllegalArgumentException("Achievement already acquired");
+        }
+    }
+
     public boolean hasLobbyInvitation(UUID lobbyId) {
         return lobbyInvitations.contains(lobbyId);
     }
@@ -170,8 +178,8 @@ public class Player {
         return new ArrayList<>(favouriteGames);
     }
 
-    public List<AchievementId> getFavouriteAchievements() {
-        return new ArrayList<>(favouriteAchievements);
+    public List<AchievementId> getAchievements() {
+        return new ArrayList<>(achievements);
     }
 }
 

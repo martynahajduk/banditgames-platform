@@ -1,4 +1,4 @@
-package kdg.be.team13.bandit_games.acl.config;
+package kdg.be.team13.bandit_games.config;
 
 import org.springframework.amqp.core.*;
 import org.springframework.context.annotation.Bean;

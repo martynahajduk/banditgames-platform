@@ -1,14 +1,21 @@
 package kdg.be.team13.bandit_games.platform.adapter.out;
 
+import kdg.be.team13.bandit_games.platform.adapter.out.entities.AchievementJpaEntity;
+import kdg.be.team13.bandit_games.platform.adapter.out.entities.EarnedAchievementJpaEntity;
 import kdg.be.team13.bandit_games.platform.adapter.out.entities.PlayerJpaEntity;
 import kdg.be.team13.bandit_games.platform.adapter.out.mappers.PlayerMapper;
+import kdg.be.team13.bandit_games.platform.adapter.out.repositories.EarnedAchievementJpaRepository;
 import kdg.be.team13.bandit_games.platform.adapter.out.repositories.PlayerJpaRepository;
+import kdg.be.team13.bandit_games.platform.domain.Achievement;
+import kdg.be.team13.bandit_games.platform.domain.AchievementId;
 import kdg.be.team13.bandit_games.platform.domain.Player;
 import kdg.be.team13.bandit_games.platform.port.out.LoadPlayerPort;
 import kdg.be.team13.bandit_games.platform.port.out.SavePlayerPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,11 +26,13 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
 
     private static final Logger log = LoggerFactory.getLogger(PlayerJpaAdapter.class);
     private final PlayerJpaRepository repository;
+    private final EarnedAchievementJpaRepository earnedAchievementRepository;
     private final PlayerMapper mapper;
 
-    public PlayerJpaAdapter(PlayerJpaRepository repository, PlayerMapper mapper) {
+    public PlayerJpaAdapter(PlayerJpaRepository repository, PlayerMapper mapper, EarnedAchievementJpaRepository earnedAchievementRepository) {
         this.repository = repository;
         this.mapper = mapper;
+        this.earnedAchievementRepository = earnedAchievementRepository;
     }
 
     @Override
@@ -41,20 +50,17 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
 
     @Override
     public void save(Player player) {
-        log.error("==================== SAVE CALLED ====================");
-        log.error("Player ID: {}", player.getId());
-        log.error("Pending invitations being saved: {}", player.getPendingInvitations());
-        log.error("Thread: {}", Thread.currentThread().getName());
-
-        // Print the full stack trace
-        StackTraceElement[] stackTrace = Thread.currentThread().getStackTrace();
-        log.error("FULL STACK TRACE:");
-        for (StackTraceElement element : stackTrace) {
-            log.error("  at {}", element);
-        }
-        log.error("=====================================================");
 
         PlayerJpaEntity entity = mapper.toEntity(player);
         repository.save(entity);
+    }
+
+    @Override
+    public void saveWithAchievements(Player player) {
+        List<EarnedAchievementJpaEntity> earnedAchievementJpaEntities =
+                player.getAchievements().stream().map( id ->
+                        earnedAchievementRepository.findWithAchievementBy(id.uuid(), player.getId().value())).toList();
+
+        repository.save(mapper.toEntity(player, earnedAchievementJpaEntities));
     }
 }

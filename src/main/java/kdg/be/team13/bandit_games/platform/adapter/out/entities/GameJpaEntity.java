@@ -13,15 +13,18 @@ public class GameJpaEntity {
     private UUID id;
 
     private String name;
+    private String description;
     private String frontendUrl;
     private String imageUrl;
 
-    @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "game", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    @JoinColumn(name = "game_id", referencedColumnName = "id")
     private List<AchievementJpaEntity> achievements = new ArrayList<>();
 
-    public GameJpaEntity(UUID id, String name, String frontendUrl, String imageUrl, List<AchievementJpaEntity> achievements) {
+    public GameJpaEntity(UUID id, String name, String description, String frontendUrl, String imageUrl, List<AchievementJpaEntity> achievements) {
         this.id = id;
         this.name = name;
+        this.description = description;
         this.frontendUrl = frontendUrl;
         this.imageUrl = imageUrl;
         this.achievements = achievements;
@@ -68,5 +71,13 @@ public class GameJpaEntity {
 
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 }

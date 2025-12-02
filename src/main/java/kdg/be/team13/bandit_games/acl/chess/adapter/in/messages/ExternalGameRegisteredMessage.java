@@ -1,4 +1,4 @@
-package kdg.be.team13.bandit_games.acl.adapter.in.messages;
+package kdg.be.team13.bandit_games.acl.chess.adapter.in.messages;
 
 import kdg.be.team13.bandit_games.common.dto.AchievementDTO;
 import java.time.LocalDateTime;
