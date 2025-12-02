@@ -46,11 +46,20 @@ dependencies {
         exclude(group = "ch.qos.reload4j", module = "reload4j")
     }
 
-
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-
     runtimeOnly("org.postgresql:postgresql")
+
+    // tests dependencies
+        implementation("org.postgresql:postgresql")
+        testImplementation("org.testcontainers:junit-jupiter:1.19.8")
+        testImplementation("org.testcontainers:postgresql:1.19.8")
+        testImplementation("org.instancio:instancio-junit:4.7.0")
+        testImplementation("org.assertj:assertj-core:3.26.0")
+        testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+        testImplementation("org.springframework.boot:spring-boot-testcontainers:3.1.0")
+
 }
+
+
 
 dependencyManagement {
     imports {
