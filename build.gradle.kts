@@ -37,16 +37,6 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-amqp")
     implementation("org.springframework.modulith:spring-modulith-events-amqp")
 
-//    //parquet downloading
-    implementation("org.apache.parquet:parquet-hadoop:1.15.2")
-    implementation("org.apache.parquet:parquet-avro:1.15.2")
-    implementation("org.apache.hadoop:hadoop-common:3.3.6") {
-        exclude(group = "org.slf4j", module = "slf4j-reload4j")
-        exclude(group = "org.slf4j", module = "slf4j-log4j12")
-        exclude(group = "ch.qos.reload4j", module = "reload4j")
-    }
-
-
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     runtimeOnly("org.postgresql:postgresql")
