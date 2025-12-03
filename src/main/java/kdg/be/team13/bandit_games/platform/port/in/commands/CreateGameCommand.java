@@ -3,6 +3,7 @@ package kdg.be.team13.bandit_games.platform.port.in.commands;
 import kdg.be.team13.bandit_games.common.dto.AchievementDTO;
 import kdg.be.team13.bandit_games.platform.domain.Achievement;
 import kdg.be.team13.bandit_games.platform.domain.AchievementId;
+import kdg.be.team13.bandit_games.platform.domain.GameId;
 import org.springframework.util.Assert;
 import java.util.List;
 import java.util.UUID;
@@ -19,8 +20,10 @@ public record CreateGameCommand(
                              String frontendUrl, String pictureUrl,
                              List<AchievementDTO> achievementDTOs) {
 
+        UUID gameUUID = UUID.fromString(registrationId);
+
         final List<Achievement> achievements= achievementDTOs.stream()
-                .map(dto -> new Achievement(AchievementId.newId(),dto.code(), dto.description()))
+                .map(dto -> new Achievement(AchievementId.newId(), GameId.of(gameUUID),dto.code(), dto.description()))
                 .toList();
         this(UUID.fromString(registrationId), name, description, frontendUrl, pictureUrl, achievements);
 

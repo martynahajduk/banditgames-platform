@@ -11,7 +11,7 @@ public interface EarnedAchievementJpaRepository extends JpaRepository<EarnedAchi
         FROM EarnedAchievementJpaEntity ea
         JOIN FETCH ea.achievement a
         JOIN FETCH ea.player p
-        WHERE a.id = :id AND WHERE p.id = :playerId
+        WHERE a.id = :id AND  p.id = :playerId
    \s""")
     EarnedAchievementJpaEntity findWithAchievementBy(UUID id, UUID playerId);
 }
