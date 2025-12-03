@@ -20,21 +20,20 @@ public class PlayerMapper {
     private static final Logger log = LoggerFactory.getLogger(PlayerMapper.class);
 
     public Player toDomain(PlayerJpaEntity entity) {
-        Player player = new Player(
+        return new Player(
                 PlayerId.of(entity.getId()),
-                entity.getUsername(),
-                entity.getSurname(),
                 entity.getName(),
-                entity.getFavouriteGameIds().stream().map(GameId::new).toList(),
+                entity.getSurname(),
+                entity.getUsername(),
+                entity.getFavouriteGameIds().stream().map(GameId::new).collect(Collectors.toList()),
                 entity.getEarnedAchievements().stream().
-                        map(achievement -> AchievementId.of(achievement.getAchievement().getId())).toList(),
-                entity.getFriendIds().stream().map(PlayerId::of).toList(),
-                entity.getPendingInvitationIds().stream().map(PlayerId::of).toList(),
-                entity.getLobbyInvitationIds()
+                        map(achievement -> AchievementId.of(achievement.getAchievement().getId())).collect(Collectors.toList()),
+                entity.getFriendIds().stream().map(PlayerId::of).collect(Collectors.toList()),
+                entity.getPendingInvitationIds().stream().map(PlayerId::of).collect(Collectors.toList()),
+                new ArrayList<>(entity.getLobbyInvitationIds())
         );
-
-        return player;
     }
+
 
     public PlayerJpaEntity toEntity(Player player) {
         log.error("MAPPER toEntity - player pending invitations: {}", player.getPendingInvitations());
