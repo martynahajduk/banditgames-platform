@@ -7,7 +7,6 @@ import kdg.be.team13.bandit_games.platform.domain.AchievementId;
 import kdg.be.team13.bandit_games.platform.domain.Game;
 import kdg.be.team13.bandit_games.platform.domain.GameId;
 import org.springframework.stereotype.Component;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -20,6 +19,7 @@ public class GameMapper {
                 game.id().uuid(),
                 game.name(),
                 game.description(),
+                game.frontendUrl(),
                 game.imageUrl(),
                 new ArrayList<>()
         );
@@ -28,7 +28,6 @@ public class GameMapper {
                 .map(a -> {
                     AchievementJpaEntity ae = new AchievementJpaEntity();
                     ae.setId(a.id().uuid());
-                    ae.setGame(entity);
                     ae.setName(a.name());
                     ae.setDescription(a.description());
                     return ae;
@@ -43,6 +42,7 @@ public class GameMapper {
         List<Achievement> achievements = entity.getAchievements().stream()
                 .map(ae -> new Achievement(
                         new AchievementId(ae.getId()),
+                        GameId.of(ae.getGameId()),
                         ae.getName(),
                         ae.getDescription()
                 ))
@@ -51,7 +51,7 @@ public class GameMapper {
         return new Game(
                 new GameId(entity.getId()),
                 entity.getName(),
-                entity.getDescription(),
+                entity.getFrontendUrl(),
                 entity.getImageUrl(),
                 achievements
         );

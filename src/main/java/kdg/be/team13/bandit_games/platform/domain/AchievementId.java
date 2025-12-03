@@ -4,4 +4,6 @@ import java.util.UUID;
 
 public record AchievementId(UUID uuid) {
     public static AchievementId newId() { return new AchievementId(UUID.randomUUID()); }
+
+    public static AchievementId of (UUID uuid) { return new AchievementId(uuid); }
 }
