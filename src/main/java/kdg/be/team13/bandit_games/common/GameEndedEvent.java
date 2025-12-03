@@ -1,4 +1,10 @@
 package kdg.be.team13.bandit_games.common;
 
-public record GameEndedEvent() {
+import java.time.LocalDateTime;
+
+public record GameEndedEvent() implements DomainEvent{
+    @Override
+    public LocalDateTime eventPit() {
+        return null;
+    }
 }

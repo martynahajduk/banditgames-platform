@@ -35,7 +35,7 @@ dependencies {
     implementation("org.springframework.modulith:spring-modulith-core")
     implementation("org.springframework.modulith:spring-modulith-starter-jpa")
     testImplementation("org.springframework.modulith:spring-modulith-starter-test")
-    testImplementation("org.springframework.security:spring-security-test")
+    testImplementation("org.springframework.security:spring-security-test") 
 
 
     implementation("org.springframework.boot:spring-boot-starter-amqp")
