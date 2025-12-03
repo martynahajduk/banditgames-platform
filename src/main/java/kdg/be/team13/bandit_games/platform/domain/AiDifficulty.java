@@ -4,5 +4,6 @@ public enum AiDifficulty
 {
     EASY,
     MEDIUM,
-    HARD
+    HARD,
+    NONE
 }
