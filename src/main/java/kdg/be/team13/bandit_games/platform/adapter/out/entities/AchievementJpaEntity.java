@@ -5,27 +5,23 @@ import jakarta.persistence.*;
 import java.util.UUID;
 
 @Entity
-@Table(name = "achievements")
+@Table(schema = "kdg_platform", name = "achievements")
 public class AchievementJpaEntity {
 
     @Id
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "game_id")
-    private GameJpaEntity game;
-
     private String name;
     private String description;
 
-    // constructors, getters, setters
+    @Column(name = "game_id", nullable = false)
+    private UUID gameId;
 
-
-    public AchievementJpaEntity(UUID id, GameJpaEntity game, String name, String description) {
+    public AchievementJpaEntity(UUID id, UUID gameId, String name, String description) {
         this.id = id;
-        this.game = game;
         this.name = name;
         this.description = description;
+        this.gameId = gameId;
     }
 
     public AchievementJpaEntity() {
@@ -37,14 +33,6 @@ public class AchievementJpaEntity {
 
     public void setId(UUID id) {
         this.id = id;
-    }
-
-    public GameJpaEntity getGame() {
-        return game;
-    }
-
-    public void setGame(GameJpaEntity game) {
-        this.game = game;
     }
 
     public String getName() {
@@ -61,5 +49,9 @@ public class AchievementJpaEntity {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public UUID getGameId() {
+        return gameId;
     }
 }

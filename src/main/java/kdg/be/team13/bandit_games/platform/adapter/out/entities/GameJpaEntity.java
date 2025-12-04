@@ -14,15 +14,18 @@ public class GameJpaEntity {
 
     private String name;
     private String description;
+    private String frontendUrl;
     private String imageUrl;
 
-    @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    @JoinColumn(name = "game_id", referencedColumnName = "id")
     private List<AchievementJpaEntity> achievements = new ArrayList<>();
 
-    public GameJpaEntity(UUID id, String name, String description, String imageUrl, List<AchievementJpaEntity> achievements) {
+    public GameJpaEntity(UUID id, String name, String description, String frontendUrl, String imageUrl, List<AchievementJpaEntity> achievements) {
         this.id = id;
         this.name = name;
         this.description = description;
+        this.frontendUrl = frontendUrl;
         this.imageUrl = imageUrl;
         this.achievements = achievements;
     }
@@ -46,12 +49,12 @@ public class GameJpaEntity {
         this.name = name;
     }
 
-    public String getDescription() {
-        return description;
+    public String getFrontendUrl() {
+        return frontendUrl;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setFrontendUrl(String description) {
+        this.frontendUrl = description;
     }
 
     public List<AchievementJpaEntity> getAchievements() {
@@ -68,5 +71,13 @@ public class GameJpaEntity {
 
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 }

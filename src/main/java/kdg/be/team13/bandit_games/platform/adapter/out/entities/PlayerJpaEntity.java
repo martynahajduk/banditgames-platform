@@ -48,14 +48,8 @@ public class PlayerJpaEntity {
     @Column(name = "game_id")
     private List<UUID> favouriteGameIds = new ArrayList<>();
 
-    @ElementCollection
-    @CollectionTable(
-            name = "player_achievements",
-            schema = "kdg_platform",
-            joinColumns = @JoinColumn(name = "player_id")
-    )
-    @Column(name = "achievement_id")
-    private List<UUID> achievementIds = new ArrayList<>();
+    @OneToMany(mappedBy = "player", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    private List<EarnedAchievementJpaEntity> earnedAchievements = new ArrayList<>();
 
     @ElementCollection
     @CollectionTable(
@@ -132,19 +126,19 @@ public class PlayerJpaEntity {
         this.favouriteGameIds = favouriteGameIds;
     }
 
-    public List<UUID> getAchievementIds() {
-        return achievementIds;
-    }
-
-    public void setAchievementIds(List<UUID> favouriteAchievementIds) {
-        this.achievementIds = favouriteAchievementIds;
-    }
-
     public List<UUID> getPendingInvitationIds() {
         return pendingInvitationIds;
     }
 
     public void setPendingInvitationIds(List<UUID> pendingInvitationIds) {
         this.pendingInvitationIds = pendingInvitationIds;
+    }
+
+    public List<EarnedAchievementJpaEntity> getEarnedAchievements() {
+        return earnedAchievements;
+    }
+
+    public void setEarnedAchievements(List<EarnedAchievementJpaEntity> earnedAchievements) {
+        this.earnedAchievements = new ArrayList<>(earnedAchievements);
     }
 }

@@ -2,7 +2,6 @@ package kdg.be.team13.bandit_games.platform.port.out;
 
 import kdg.be.team13.bandit_games.platform.domain.Game;
 import kdg.be.team13.bandit_games.platform.domain.GameId;
-
 import java.util.List;
 import java.util.Optional;
 
