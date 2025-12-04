@@ -39,7 +39,8 @@ dependencies {
 
 
     runtimeOnly("org.postgresql:postgresql")
-
+    implementation("org.springframework.boot:spring-boot-starter-amqp")
+    implementation("org.springframework.modulith:spring-modulith-events-amqp")
     // tests dependencies
         implementation("org.postgresql:postgresql")
         testImplementation("org.testcontainers:junit-jupiter:1.19.8")
