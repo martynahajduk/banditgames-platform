@@ -29,11 +29,11 @@ test_backend:
   variables:
     DOCKER_HOST: tcp://docker:2376
     DOCKER_TLS_CERTDIR: ""
-    DOCKER_TLS_VERIFY: "0"  # Critical for shared runners
+    DOCKER_TLS_VERIFY: "0"
     TESTCONTAINERS_RYUK_DISABLED: "true"
   before_script:
     - apt-get update && apt-get install -y docker.io
-    - docker info  # Should succeed now
+    - docker info
   script:
     - ./gradlew test
   artifacts:
