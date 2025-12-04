@@ -33,6 +33,7 @@ test_backend:
     TESTCONTAINERS_HOST_OVERRIDE: host.testcontainers.internal
     TESTCONTAINERS_RYUK_DISABLED: "true"
   before_script:
+    - apt-get update && apt-get install -y docker.io
     - docker info  # Verify Docker work
   script:
     - ./gradlew test
