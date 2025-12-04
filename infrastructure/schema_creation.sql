@@ -11,8 +11,8 @@ CREATE TABLE IF NOT EXISTS kdg_platform.games (
 
 
 
--- ALTER TABLE kdg_platform.event_publication
--- ALTER COLUMN serialized_event TYPE TEXT;
+ALTER TABLE kdg_platform.event_publication
+ALTER COLUMN serialized_event TYPE TEXT;
 
 
 CREATE TABLE IF NOT EXISTS kdg_platform.achievements (
