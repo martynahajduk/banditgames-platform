@@ -1,5 +1,6 @@
 package kdg.be.team13.bandit_games.service;
 
+import kdg.be.team13.bandit_games.TestContainersConfiguration;
 import kdg.be.team13.bandit_games.platform.adapter.out.entities.PlayerJpaEntity;
 import kdg.be.team13.bandit_games.platform.adapter.out.repositories.PlayerJpaRepository;
 import kdg.be.team13.bandit_games.platform.port.in.commands.SendFriendRequestCommand;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -20,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional
+@Import(TestContainersConfiguration.class)
 class SendFriendRequestServiceTest {
 
     @Autowired

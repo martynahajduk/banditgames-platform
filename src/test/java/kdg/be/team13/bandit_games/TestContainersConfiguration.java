@@ -1,12 +1,12 @@
 package kdg.be.team13.bandit_games;
 
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
-@TestConfiguration(proxyBeanMethods = false)
+@Configuration
 public class TestContainersConfiguration {
 
     @Bean
@@ -14,8 +14,6 @@ public class TestContainersConfiguration {
     PostgreSQLContainer<?> postgresContainer() {
         return new PostgreSQLContainer<>(DockerImageName.parse("postgres:15"))
                 .withDatabaseName("banditgames_test")
-                .withUsername("test")
-                .withPassword("test")
                 .withInitScript("init-schema.sql");
 
 
