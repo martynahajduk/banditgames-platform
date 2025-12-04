@@ -27,20 +27,14 @@ test_backend:
   services:
     - docker:26.1-dind
   variables:
-    DOCKER_HOST: tcp://docker:2376
+    DOCKER_HOST: "tcp://docker:2375"
     DOCKER_TLS_CERTDIR: ""
-    DOCKER_TLS_VERIFY: "0"
-    TESTCONTAINERS_RYUK_DISABLED: "true"
-  before_script:
-    - apt-get update && apt-get install -y docker.io
-    - docker info
   script:
     - ./gradlew test
   artifacts:
     reports:
       junit:
         - build/test-results/test/*.xml
-
   needs:
     - build_backend
 
