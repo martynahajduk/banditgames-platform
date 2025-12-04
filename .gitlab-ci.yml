@@ -13,7 +13,7 @@ cache:
 # Build: compile + create jar
 build_backend:
   stage: build
-  image: eclipse-temurin:25-jdk
+  image: eclipse-temurin:25-jdk-alpine
   script:
     - ./gradlew clean build -x test
   artifacts:
@@ -23,9 +23,9 @@ build_backend:
 # Test: unit + integration tests
 test_backend:
   stage: test
-  image: eclipse-temurin:25-jdk
+  image: eclipse-temurin:25-jdk-alpine
   services:
-    - docker:26.1-dind
+    - docker:27-dind
   variables:
     DOCKER_HOST: "tcp://docker:2375"
     DOCKER_TLS_CERTDIR: ""
