@@ -1,4 +1,4 @@
-package kdg.be.team13.bandit_games.common.dto;
+package kdg.be.team13.bandit_games.platform.port.in.dto;
 
 import kdg.be.team13.bandit_games.platform.domain.Achievement;
 
