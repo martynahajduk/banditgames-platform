@@ -18,6 +18,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.utility.TestcontainersConfiguration;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -49,6 +50,7 @@ class StartGameUseCaseImplTest {
                 .set(field(GameJpaEntity::getId), gameId)
                 .set(field(GameJpaEntity::getName), "TicTacToe")
                 .set(field(GameJpaEntity::getDescription), "Classic TicTacToe")
+                .set(field(GameJpaEntity::getAchievements), new ArrayList<>())
                 .create();
         gameJpaRepository.saveAndFlush(game);
 
@@ -57,6 +59,7 @@ class StartGameUseCaseImplTest {
                 .set(field(PlayerJpaEntity::getName), "Jon")
                 .set(field(PlayerJpaEntity::getSurname), "Snow")
                 .set(field(PlayerJpaEntity::getUsername), "johnsnow")
+                .set(field(PlayerJpaEntity::getEarnedAchievements), new ArrayList<>())
                 .create();
         playerJpaRepository.saveAndFlush(host);
 
@@ -75,6 +78,7 @@ class StartGameUseCaseImplTest {
                 .set(field(PlayerJpaEntity::getName), "Rick")
                 .set(field(PlayerJpaEntity::getSurname), "Grimes")
                 .set(field(PlayerJpaEntity::getUsername), "rickgrimes")
+                .set(field(PlayerJpaEntity::getEarnedAchievements), new ArrayList<>())
                 .create();
         playerJpaRepository.saveAndFlush(player);
     }

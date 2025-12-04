@@ -19,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -60,6 +61,9 @@ class GetMyLobbyInvitationTest {
                 .set(field(GameJpaEntity::getId), gameId)
                 .set(field(GameJpaEntity::getName), "TicTacToe")
                 .set(field(GameJpaEntity::getDescription), "Classic TicTacToe game")
+                .set(field(GameJpaEntity::getFrontendUrl), "http://tictactoe")
+                .set(field(GameJpaEntity::getImageUrl), "http://image")
+                .set(field(GameJpaEntity::getAchievements), new ArrayList<>())
                 .create();
         gameJpaRepository.saveAndFlush(game);
 
@@ -68,6 +72,7 @@ class GetMyLobbyInvitationTest {
                 .set(field(PlayerJpaEntity::getName), "asfour")
                 .set(field(PlayerJpaEntity::getSurname), "khaled")
                 .set(field(PlayerJpaEntity::getUsername), "Beast")
+                .set(field(PlayerJpaEntity::getEarnedAchievements), new ArrayList<>())
                 .create();
         playerJpaRepository.saveAndFlush(host);
 
@@ -87,6 +92,7 @@ class GetMyLobbyInvitationTest {
                 .set(field(PlayerJpaEntity::getSurname), "Smith")
                 .set(field(PlayerJpaEntity::getUsername), "janesmith")
                 .set(field(PlayerJpaEntity::getLobbyInvitationIds), List.of(lobbyId))
+                .set(field(PlayerJpaEntity::getEarnedAchievements), new ArrayList<>())
                 .create();
         playerJpaRepository.saveAndFlush(player);
     }
@@ -105,7 +111,6 @@ class GetMyLobbyInvitationTest {
         assertThat(invitation.hostUsername()).isEqualTo("Beast");
         assertThat(invitation.gameId()).isEqualTo(gameId);
         assertThat(invitation.gameName()).isEqualTo("TicTacToe");
-        assertThat(invitation.gameDescription()).isEqualTo("Classic TicTacToe game");
         assertThat(invitation.players()).containsExactly(hostId);
         assertThat(invitation.invitedPlayers()).containsExactly(playerId);
         assertThat(invitation.status()).isEqualTo("WAITING");

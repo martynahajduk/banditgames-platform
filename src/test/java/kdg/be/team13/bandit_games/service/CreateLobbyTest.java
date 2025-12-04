@@ -61,6 +61,7 @@ class CreateLobbyTest {
                 "TicTacToe",
                 "Simple test game",
                 null,
+                null,
                 new ArrayList<>()
         );
 

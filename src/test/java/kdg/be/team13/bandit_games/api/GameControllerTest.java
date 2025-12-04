@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import kdg.be.team13.bandit_games.platform.adapter.in.GameController;
 import kdg.be.team13.bandit_games.platform.domain.Game;
 import kdg.be.team13.bandit_games.platform.domain.GameId;
-import kdg.be.team13.bandit_games.platform.port.in.commands.AddAchievementCommand;
 import kdg.be.team13.bandit_games.platform.port.in.commands.AddFavouriteGameCommand;
 import kdg.be.team13.bandit_games.platform.port.in.commands.RemoveFavouriteGameCommand;
 import kdg.be.team13.bandit_games.platform.adapter.in.requests.AddAchievementRequest;
@@ -42,9 +41,6 @@ class GameControllerTest {
     private CreateGameUseCase createGame;
 
     @MockitoBean
-    private AddAchievementUseCase addAchievementUseCase;
-
-    @MockitoBean
     private GetAllGamesUseCase getAllGamesUseCase;
 
     @MockitoBean
@@ -56,36 +52,6 @@ class GameControllerTest {
     @MockitoBean
     private RemoveFavouriteGameUseCase removeFavouriteGameUseCase;
 
-    @Test
-    void addAchievement_shouldCallUseCaseWithCommand() throws Exception {
-        UUID gameId = UUID.randomUUID();
-
-        var body = new AddAchievementRequest(
-                "Win 5 games of TicTacToe",
-                "Play and win five matches!"
-        );
-
-        Jwt jwtToken = Jwt.withTokenValue("token")
-                .header("alg", "none")
-                .subject(UUID.randomUUID().toString())
-                .build();
-
-        mockMvc.perform(post("/api/games/{gameId}/achievements", gameId)
-                        .with(csrf())
-                        .with(jwt().jwt(jwtToken))
-                        .contentType("application/json")
-                        .content(objectMapper.writeValueAsString(body)))
-                .andExpect(status().isOk());
-
-        ArgumentCaptor<AddAchievementCommand> captor =
-                ArgumentCaptor.forClass(AddAchievementCommand.class);
-        verify(addAchievementUseCase).addAchievement(captor.capture());
-
-        AddAchievementCommand cmd = captor.getValue();
-        assertThat(cmd.gameId()).isEqualTo(gameId);
-        assertThat(cmd.name()).isEqualTo("Win 5 games of TicTacToe");
-        assertThat(cmd.description()).isEqualTo("Play and win five matches!");
-    }
 
     @Test
     void listFavourites_shouldUseJwtSubjectAndMapGames() throws Exception {

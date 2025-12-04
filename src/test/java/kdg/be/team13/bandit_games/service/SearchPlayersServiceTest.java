@@ -15,6 +15,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.utility.TestcontainersConfiguration;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -37,9 +38,10 @@ class SearchPlayersServiceTest {
     void setUp() {
         PlayerJpaEntity johnDoe = Instancio.of(PlayerJpaEntity.class)
                 .set(field(PlayerJpaEntity::getId), UUID.fromString("00000000-0000-0000-0000-000000000001"))
-                .set(field(PlayerJpaEntity::getUsername), "john_doe")
-                .set(field(PlayerJpaEntity::getName), "John")
-                .set(field(PlayerJpaEntity::getSurname), "Doe")
+                .set(field(PlayerJpaEntity::getUsername), "johny_deep")
+                .set(field(PlayerJpaEntity::getName), "Johny")
+                .set(field(PlayerJpaEntity::getSurname), "Deep")
+                .set(field(PlayerJpaEntity::getEarnedAchievements), new ArrayList<>())
                 .create();
 
 
@@ -49,10 +51,10 @@ class SearchPlayersServiceTest {
 
     @Test
     void shouldReturnMatchingPlayers() {
-        SearchPlayersQuery query = new SearchPlayersQuery("john");
+        SearchPlayersQuery query = new SearchPlayersQuery("johny");
         List<Player> result = searchPlayersUseCase.search(query);
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getUsername()).isEqualTo("john_doe");
+        assertThat(result.get(0).getUsername()).isEqualTo("johny_deep");
     }
 }

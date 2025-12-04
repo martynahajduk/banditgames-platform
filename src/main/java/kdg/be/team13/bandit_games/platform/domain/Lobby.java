@@ -143,7 +143,7 @@ public class Lobby {
                     LocalDateTime.now(),
                     players.stream().map(PlayerId::value).toList(),
                     matchType.name(),
-                    aiDifficulty.toString()
+                    null
             ));
         status = LobbyStatus.STARTED;
 
