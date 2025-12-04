@@ -37,14 +37,6 @@ dependencies {
     testImplementation("org.springframework.modulith:spring-modulith-starter-test")
     testImplementation("org.springframework.security:spring-security-test")
 
-//    //parquet downloading
-    implementation("org.apache.parquet:parquet-hadoop:1.15.2")
-    implementation("org.apache.parquet:parquet-avro:1.15.2")
-    implementation("org.apache.hadoop:hadoop-common:3.3.6") {
-        exclude(group = "org.slf4j", module = "slf4j-reload4j")
-        exclude(group = "org.slf4j", module = "slf4j-log4j12")
-        exclude(group = "ch.qos.reload4j", module = "reload4j")
-    }
 
     runtimeOnly("org.postgresql:postgresql")
 
@@ -58,8 +50,6 @@ dependencies {
         testImplementation("org.springframework.boot:spring-boot-testcontainers:3.1.0")
 
 }
-
-
 
 dependencyManagement {
     imports {

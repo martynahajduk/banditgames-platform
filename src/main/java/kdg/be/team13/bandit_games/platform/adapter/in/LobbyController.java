@@ -52,12 +52,29 @@ public class LobbyController {
     }
 
     @PostMapping("/{lobbyId}/start")
-    public void startGame(@PathVariable UUID lobbyId, @RequestBody StartGameRequest request) {
-        startGameUseCase.startGame(new StartGameCommand(lobbyId,
-                MatchType.valueOf(request.matchType()),
-                AiDifficulty.valueOf(request.difficulty())
-        ));
+    public LobbyResponse startGame(
+            @PathVariable UUID lobbyId,
+            @RequestBody StartGameRequest request
+    ) {
+
+        Lobby lobby = startGameUseCase.startGame(
+                new StartGameCommand(
+                        lobbyId,
+                        MatchType.valueOf(request.matchType()),
+                        AiDifficulty.valueOf(request.difficulty())
+                )
+        );
+
+        return new LobbyResponse(
+                lobby.id().uuid(),
+                lobby.hostId().value(),
+                lobby.gameId().uuid(),
+                lobby.players().stream().map(PlayerId::value).toList(),
+                lobby.invitedPlayers().stream().map(PlayerId::value).toList(),
+                lobby.status().name()
+        );
     }
+
 
     @DeleteMapping("/{lobbyId}/lobbyInvitations")
     public ResponseEntity<Void> rejectLobbyInvitation(

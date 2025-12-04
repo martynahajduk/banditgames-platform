@@ -1,0 +1,10 @@
+### Register external chess game on platform
+POST http://localhost:8081/api/platform/register/8496c496-a884-48ed-9bb3-7c3aa50fb8cb
+Content-Type: application/json
+Accept: application/json
+
+{
+  "frontendUrl": "http://localhost:3333/game/78a7c1f7-3255-4f13-aeb3-f0f688201197"
+}
+
+###

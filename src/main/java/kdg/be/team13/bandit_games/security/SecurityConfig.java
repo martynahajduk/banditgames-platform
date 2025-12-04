@@ -27,7 +27,8 @@ import java.util.stream.Collectors;
 @EnableMethodSecurity
 public class SecurityConfig {
     private static final List<String> ALLOWED_ORIGINS = List.of(
-            "http://localhost:5173"
+            "http://localhost:5173",
+            "http://localhost:5174"
     );
 
     @Bean
