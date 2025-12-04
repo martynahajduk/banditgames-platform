@@ -25,25 +25,17 @@ test_backend:
   stage: test
   image: eclipse-temurin:25-jdk
   services:
-    - name: docker:26.1-dind
-      command: ["--tls=false", "--host=tcp://0.0.0.0:2375"]
+    - docker:26.1-dind
   variables:
-    DOCKER_HOST: tcp://docker:2375
+    DOCKER_HOST: tcp://docker:2376
     DOCKER_TLS_CERTDIR: ""
-    DOCKER_DRIVER: overlay2
-
-    # Testcontainers required
-    TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+    DOCKER_TLS_VERIFY: "0"  # Critical for shared runners
     TESTCONTAINERS_RYUK_DISABLED: "true"
-
   before_script:
-    - apt-get update
-    - apt-get install -y docker-cli
-    - docker info
-
+    - apt-get update && apt-get install -y docker.io
+    - docker info  # Should succeed now
   script:
     - ./gradlew test
-
   artifacts:
     reports:
       junit:
