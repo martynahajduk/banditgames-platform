@@ -14,6 +14,8 @@ public class TestContainersConfiguration {
     PostgreSQLContainer<?> postgresContainer() {
         return new PostgreSQLContainer<>(DockerImageName.parse("postgres:15"))
                 .withDatabaseName("banditgames_test")
+                .withUsername("test")
+                .withPassword("test")
                 .withInitScript("init-schema.sql");
 
 

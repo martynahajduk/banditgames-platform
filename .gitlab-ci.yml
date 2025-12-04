@@ -24,6 +24,16 @@ build_backend:
 test_backend:
   stage: test
   image: eclipse-temurin:25-jdk
+  services:
+    - docker:26.1-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_DRIVER: overlay2
+    TESTCONTAINERS_HOST_OVERRIDE: host.testcontainers.internal
+    TESTCONTAINERS_RYUK_DISABLED: "true"
+  before_script:
+    - docker info  # Verify Docker work
   script:
     - ./gradlew test
   artifacts:
@@ -32,6 +42,7 @@ test_backend:
         - build/test-results/test/*.xml
   needs:
     - build_backend
+
 
 
 # Deploy: build & push Docker image of the backend
