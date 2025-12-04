@@ -8,7 +8,6 @@ import kdg.be.team13.bandit_games.platform.adapter.out.repositories.GameJpaRepos
 import kdg.be.team13.bandit_games.platform.adapter.out.repositories.LobbyRepository;
 import kdg.be.team13.bandit_games.platform.adapter.out.repositories.PlayerJpaRepository;
 import kdg.be.team13.bandit_games.platform.core.GetMyLobbyInvitationsUseCaseImpl;
-import kdg.be.team13.bandit_games.platform.domain.LobbyStatus;
 import kdg.be.team13.bandit_games.platform.port.in.dto.LobbyInvitationDto;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetMyLobbyInvitationsQuery;
 import org.instancio.Instancio;
