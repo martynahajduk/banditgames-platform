@@ -44,10 +44,6 @@ test_backend:
   needs:
     - build_backend
 
-  # Required for Testcontainers:
-  privileged: true
-
-
 
 # Deploy: build & push Docker image of the backend
 deploy_backend:
