@@ -25,16 +25,17 @@ test_backend:
   stage: test
   image: eclipse-temurin:25-jdk
   services:
-    - docker:26.1-dind
+    - name: docker:26.1-dind
+      command: ["--tls=false"]
   variables:
-    DOCKER_HOST: tcp://docker:2376
-    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
     DOCKER_DRIVER: overlay2
-    TESTCONTAINERS_HOST_OVERRIDE: host.testcontainers.internal
+    TESTCONTAINERS_HOST_OVERRIDE: docker
     TESTCONTAINERS_RYUK_DISABLED: "true"
   before_script:
-    - apt-get update && apt-get install -y docker.io
-    - docker info  # Verify Docker work
+    - apt-get update && apt-get install -y docker-cli
+    - docker info
   script:
     - ./gradlew test
   artifacts:
