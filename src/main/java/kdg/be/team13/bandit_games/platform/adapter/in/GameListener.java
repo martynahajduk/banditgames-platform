@@ -43,7 +43,6 @@ public class GameListener {
                 event.eventCatalog(),
                 event.gameId(),
                 event.playerId(),
-                event.playerName(),
                 event.name(),
                 event.description(),
                 event.timestamp()

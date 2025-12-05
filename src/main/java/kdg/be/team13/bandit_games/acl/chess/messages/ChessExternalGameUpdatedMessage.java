@@ -4,8 +4,10 @@ import java.time.LocalDateTime;
 
 public record ChessExternalGameUpdatedMessage(
         String gameId,
-        String whitePlayer,
-        String blackPlayer,
+        String whitePlayerId,
+        String whitePlayerName,
+        String blackPlayerId,
+        String blackPlayerName,
         String currentFen,
         String status,
         String updateType,
