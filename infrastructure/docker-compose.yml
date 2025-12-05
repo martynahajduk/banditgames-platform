@@ -1,4 +1,3 @@
-version: '3.8'
 name: bandit_games
 
 services:
@@ -17,17 +16,6 @@ services:
     volumes:
       - ./postgresql/data:/var/lib/postgresql/data
       - ./init-scripts/sql:/docker-entrypoint-initdb.d/
-
-  app_rabbitmq:
-    image: rabbitmq:3.13.7-management-alpine
-    environment:
-      RABBITMQ_DEFAULT_USER: 'user'
-      RABBITMQ_DEFAULT_PASS: 'password'
-    ports:
-      - "5672:5672"   # AMQP
-      - "15672:15672" # Management UI
-    networks:
-      - backend
 
   idp_mysql:
     image: mysql:9.0.1
@@ -62,36 +50,6 @@ services:
       - "8180:8080"
     networks:
       - kc
-
-  app_chessgame_back:
-    image: registry.gitlab.com/kdg-ti/integration-5/chessgame/back:latest
-    ports:
-      - '8081:8080'
-    networks:
-      - backend
-    depends_on:
-      - app_postgres
-      - app_rabbitmq
-    environment:
-      - GAME_REGISTRATION_ID=8496c496-a884-48ed-9bb3-7c3aa50fb8ca
-      - DATASOURCE_URL=jdbc:postgresql://app_postgres:5432/postgres
-      - DATASOURCE_USER=user
-      - DATASOURCE_PASSWORD=password
-      - RABBIT_HOST=app_rabbitmq
-      - RABBIT_PORT=5672
-      - RABBIT_USER=user
-      - RABBIT_PASSWORD=password
-
-  app_chessgame_front:
-    image: registry.gitlab.com/kdg-ti/integration-5/chessgame/front:latest
-    ports:
-      - '3333:80'
-    networks:
-      - backend
-    depends_on:
-      - app_chessgame_back
-      - app_rabbitmq
-      - app_postgres
 
 networks:
   backend:

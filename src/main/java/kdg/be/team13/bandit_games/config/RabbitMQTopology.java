@@ -8,7 +8,8 @@ import org.springframework.context.annotation.Configuration;
 public class RabbitMQTopology {
 
     public static final String EXCHANGE_NAME = "gameExchange";
-    public static final String TEST_QUEUE = "test.queue";
+
+    public static final String PLATFORM_QUEUE = "platform.game.queue";
 
     @Bean
     TopicExchange gameExchange() {
@@ -19,15 +20,14 @@ public class RabbitMQTopology {
     }
 
     @Bean
-    Queue testQueue() {
-        return QueueBuilder.durable(TEST_QUEUE).build();
+    Queue platformQueue() {
+        return QueueBuilder.durable(PLATFORM_QUEUE)
+                .build();
     }
 
-
-    // Bindings
     @Bean
-    Binding bindGameRegisteredToExchange(TopicExchange gameExchange) {
-        return BindingBuilder.bind(testQueue())
+    Binding bindExternalMessagesToExchange(Queue platformQueue, TopicExchange gameExchange) {
+        return BindingBuilder.bind(platformQueue)
                 .to(gameExchange)
                 .with("#");
     }

@@ -17,7 +17,7 @@ public class GameJpaEntity {
     private String frontendUrl;
     private String imageUrl;
 
-    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "game_id", referencedColumnName = "id")
     private List<AchievementJpaEntity> achievements = new ArrayList<>();
 

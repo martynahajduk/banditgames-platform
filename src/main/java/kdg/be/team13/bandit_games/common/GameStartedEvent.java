@@ -9,5 +9,9 @@ public record GameStartedEvent(
         List<UUID> players,
         String matchType,
         String aiDifficulty
-)implements DomainEvent {
+)implements DomainEvent{
+    @Override
+    public LocalDateTime eventPit() {
+        return eventPit;
+    }
 }

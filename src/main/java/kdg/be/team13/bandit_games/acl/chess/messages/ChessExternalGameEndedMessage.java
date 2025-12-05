@@ -1,8 +1,8 @@
-package kdg.be.team13.bandit_games.acl.chess.adapter.in.messages;
+package kdg.be.team13.bandit_games.acl.chess.messages;
 
 import java.time.LocalDateTime;
 
-public record ExternalGameEndedMessage(
+public record ChessExternalGameEndedMessage(
         String gameId,
         String whitePlayer,
         String blackPlayer,
@@ -12,5 +12,5 @@ public record ExternalGameEndedMessage(
         Integer totalMoves,
         String messageType,
         LocalDateTime timestamp
-) {}
+) implements ChessExternalMessage {}
 

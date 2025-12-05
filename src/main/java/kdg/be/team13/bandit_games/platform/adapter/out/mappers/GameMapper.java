@@ -15,7 +15,8 @@ import java.util.stream.Collectors;
 public class GameMapper {
 
     public GameJpaEntity toJpa(Game game) {
-        GameJpaEntity entity = new GameJpaEntity(
+
+        GameJpaEntity jpa = new GameJpaEntity(
                 game.id().uuid(),
                 game.name(),
                 game.description(),
@@ -25,18 +26,19 @@ public class GameMapper {
         );
 
         List<AchievementJpaEntity> achievementEntities = game.achievements().stream()
-                .map(a -> {
-                    AchievementJpaEntity ae = new AchievementJpaEntity();
-                    ae.setId(a.id().uuid());
-                    ae.setName(a.name());
-                    ae.setDescription(a.description());
-                    return ae;
-                })
-                .collect(Collectors.toCollection(ArrayList::new));
+                .map(a -> new AchievementJpaEntity(
+                        a.id().uuid(),
+                        game.id().uuid(),
+                        a.name(),
+                        a.description()
+                ))
+                .collect(Collectors.toList());
 
-        entity.setAchievements(achievementEntities);
-        return entity;
+        jpa.setAchievements(achievementEntities);
+
+        return jpa;
     }
+
 
     public Game toDomain(GameJpaEntity entity) {
         List<Achievement> achievements = entity.getAchievements().stream()
@@ -45,12 +47,12 @@ public class GameMapper {
                         GameId.of(ae.getGameId()),
                         ae.getName(),
                         ae.getDescription()
-                ))
-                .collect(Collectors.toCollection(ArrayList::new));
+                )).collect(Collectors.toList());
 
         return new Game(
                 new GameId(entity.getId()),
                 entity.getName(),
+                entity.getDescription(),
                 entity.getFrontendUrl(),
                 entity.getImageUrl(),
                 achievements
