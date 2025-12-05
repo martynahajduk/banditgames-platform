@@ -13,7 +13,7 @@ cache:
 # Build: compile + create jar
 build_backend:
   stage: build
-  image: eclipse-temurin:25-jdk
+  image: eclipse-temurin:25-jdk-alpine
   script:
     - ./gradlew clean build -x test
   artifacts:
@@ -23,14 +23,12 @@ build_backend:
 # Test: unit + integration tests
 test_backend:
   stage: test
-  image: eclipse-temurin:25-jdk
+  image: eclipse-temurin:25-jdk-alpine
   services:
-    - name: postgres:17.6-alpine
-      alias: db
+    - docker:27-dind
   variables:
-    POSTGRES_USER: user
-    POSTGRES_PASSWORD: password
-    POSTGRES_DB: postgres
+    DOCKER_HOST: "tcp://docker:2375"
+    DOCKER_TLS_CERTDIR: ""
   script:
     - ./gradlew test
   artifacts:
