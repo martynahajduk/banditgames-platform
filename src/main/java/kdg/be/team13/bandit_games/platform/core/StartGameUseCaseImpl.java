@@ -25,16 +25,17 @@ public class StartGameUseCaseImpl implements StartGameUseCase {
     }
 
     @Override
-    public void startGame(StartGameCommand command) {
+    public Lobby startGame(StartGameCommand command) {
         Lobby lobby = loadLobbyPort.load(command.lobbyId())
                 .orElseThrow(() -> new IllegalArgumentException("Lobby not found"));
 
-       lobby.startGame(command.matchType(),command.difficulty());
+        lobby.startGame(command.matchType(), command.difficulty());
 
         saveLobbyPort.forEach(port -> port.save(lobby));
 
-
         log.info("Lobby {} started with match type {}", lobby.id().uuid(), command.matchType());
 
+        return lobby;
     }
+
 }
