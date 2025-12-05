@@ -3,7 +3,6 @@ package kdg.be.team13.bandit_games.game.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import kdg.be.team13.bandit_games.common.GameStartedEvent;
 import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.common.MoveMadeEvent;
 import kdg.be.team13.bandit_games.game.controller.AiMoveEventPublisher;

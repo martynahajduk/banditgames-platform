@@ -1,11 +1,9 @@
 package kdg.be.team13.bandit_games.game.controller;
 
-import kdg.be.team13.bandit_games.common.GameStartedEvent;
 import kdg.be.team13.bandit_games.game.service.GameService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
-import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
 @Component

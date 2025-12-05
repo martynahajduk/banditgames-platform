@@ -5,11 +5,11 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import kdg.be.team13.bandit_games.acl.chess.messages.*;
 import kdg.be.team13.bandit_games.acl.common.InternalEventPublisher;
-import kdg.be.team13.bandit_games.common.AchievementAcquiredEvent;
-import kdg.be.team13.bandit_games.common.GameRegisteredEvent;
+import kdg.be.team13.bandit_games.common.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import java.util.List;
 
 @Component
 public class ChessExternalEventTranslator {
@@ -90,7 +90,16 @@ public class ChessExternalEventTranslator {
 
     private void handleGameCreated(final ChessExternalGameCreatedMessage body) {
         log.info("Received GameCreatedEvent: {}", body);
-        // TODO Map ExternalGameCreatedMessage to internal GameCreatedEvent and publish
+
+        GameCreatedEvent internal = new GameCreatedEvent(
+                body.gameId(),
+                List.of(body.whitePlayerId(), body.blackPlayerId()),
+                body.status(),
+                body.messageType(),
+                body.timestamp()
+        );
+
+        publisher.publishEvent(internal);
     }
 
     private void handleGameUpdated(final ChessExternalGameUpdatedMessage body) {
@@ -100,7 +109,17 @@ public class ChessExternalEventTranslator {
 
     private void handleGameEnded(final ChessExternalGameEndedMessage body) {
         log.info("Received GameEndedEvent: {}", body);
-        // TODO Map ExternalGameEndedMessage to internal GameEndedEvent (winner/loser/outcome) and publish
+
+        final GameEndedEvent internal = new GameEndedEvent(
+                body.gameId(),
+                List.of(body.whitePlayerId(), body.blackPlayerId()),
+                body.winner(),
+                body.totalMoves(),
+                body.messageType(),
+                body.timestamp()
+        );
+
+        publisher.publishEvent(internal);
     }
 
     private void handleMoveMade(final ChessExternalMoveMadeMessage body) {
