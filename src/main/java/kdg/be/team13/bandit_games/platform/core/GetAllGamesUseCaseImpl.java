@@ -6,7 +6,6 @@ import kdg.be.team13.bandit_games.platform.port.out.LoadGamePort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
 
 @Service

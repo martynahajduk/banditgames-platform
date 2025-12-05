@@ -16,13 +16,11 @@ public class ChessExternalGameListener {
     private static final Logger log = LoggerFactory.getLogger(ChessExternalGameListener.class);
     private final ChessExternalEventTranslator translator;
 
-
-
     public ChessExternalGameListener(final ChessExternalEventTranslator translator) {
         this.translator = translator;
     }
 
-    @RabbitListener(queues = RabbitMQTopology.TEST_QUEUE)
+    @RabbitListener(queues = RabbitMQTopology.PLATFORM_QUEUE)
     public void onExternalEvent(Message message, @Header(AmqpHeaders.RECEIVED_ROUTING_KEY) String routingKey) {
         log.error("Registered external message!");
         translator.translate(new String(message.getBody()), routingKey);

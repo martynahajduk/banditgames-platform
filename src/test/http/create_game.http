@@ -1,8 +1,8 @@
 @client_id = backend-client
 # Retrieved from "Clients" -> spring-client -> "Credentials" -> "Client Secret"
-@client_secret = rK0gLCxCOCnrcTjSJmkLuJp0HytqUDd0
+@client_secret = q3dDa98jrg3ElL3d9O2AxmLYmjmzLXKI
 @username = player
-@password = player
+@password = 1234
 
 POST http://localhost:8180/realms/banditgames/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
@@ -14,11 +14,52 @@ client_id={{client_id}}&client_secret={{client_secret}}&username={{username}}&pa
 %}
 
 ### Create a new game
-POST http://localhost:8080/api/games
-Authorization: Bearer {{accessToken}}
+POST http://localhost:8081/api/games
 Content-Type: application/json
+Authorization: Bearer {{accessToken}}
 
 {
-  "name": "Random Game",
-  "description": "A classic two-player connection game where players aim to align four tokens in a row."
+  "registrationId": "3f9e7c08-4e0e-4c8e-8d01-9b69c1e2c4c1",
+  "name": "TicTacToe",
+  "description": "A simple but strategic 3x3 grid game. Two players compete to align three symbols in a row.",
+  "frontendUrl": "http://localhost:3333/tictactoe/abc123",
+  "pictureUrl": "https://images.pexels.com/photos/3400795/pexels-photo-3400795.jpeg",
+  "achievements": [
+    {
+      "code": "FIRST_MOVE",
+      "description": "Make the first move of the game"
+    },
+    {
+      "code": "CENTER_CONTROL",
+      "description": "Place your symbol in the center square"
+    },
+    {
+      "code": "THREE_IN_A_ROW",
+      "description": "Win by placing three marks in a row"
+    },
+    {
+      "code": "QUICK_WIN",
+      "description": "Win a game in under 5 moves"
+    },
+    {
+      "code": "UNBEATABLE",
+      "description": "Win three games in a row"
+    },
+    {
+      "code": "FORK_MASTER",
+      "description": "Create a fork (two simultaneous winning threats)"
+    },
+    {
+      "code": "BLOCKER",
+      "description": "Block your opponent from winning"
+    },
+    {
+      "code": "DRAW_GAME",
+      "description": "Finish a game in a draw"
+    }
+  ],
+  "messageType": "GAME_REGISTERED",
+  "timestamp": "2025-02-14T10:32:45.123"
 }
+
+
