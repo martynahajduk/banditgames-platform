@@ -2,6 +2,7 @@ package kdg.be.team13.bandit_games.platform.domain;
 
 import kdg.be.team13.bandit_games.common.DomainEvent;
 import kdg.be.team13.bandit_games.common.GameStartedEvent;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;

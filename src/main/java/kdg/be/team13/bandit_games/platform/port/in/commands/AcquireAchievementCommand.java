@@ -10,7 +10,6 @@ public record AcquireAchievementCommand(
         EventCatalog eventCatalog,
         UUID gameId,
         UUID playerId,
-        String playerName,
         String name,
         String description,
         LocalDateTime timestamp
@@ -21,7 +20,6 @@ public record AcquireAchievementCommand(
         Assert.notNull(eventCatalog, "eventCatalog must not be null");
         Assert.notNull(gameId, "gameId must not be null");
         Assert.notNull(playerId, "playerId must not be null");
-        Assert.notNull(playerName, "playerName must not be null");
         Assert.notNull(name, "name must not be null");
         Assert.notNull(description, "description must not be null");
         Assert.notNull(timestamp, "timestamp must not be null");

@@ -10,8 +10,10 @@ public record ChessExternalMoveMadeMessage(
         String fenAfterMove,
         String player,
         Integer moveNumber,
-        String whitePlayer,
-        String blackPlayer,
+        String whitePlayerId,
+        String whitePlayerName,
+        String blackPlayerId,
+        String blackPlayerName,
         LocalDateTime moveTime,
         String messageType,
         LocalDateTime timestamp

@@ -5,11 +5,11 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import kdg.be.team13.bandit_games.acl.chess.messages.*;
 import kdg.be.team13.bandit_games.acl.common.InternalEventPublisher;
-import kdg.be.team13.bandit_games.common.AchievementAcquiredEvent;
-import kdg.be.team13.bandit_games.common.GameRegisteredEvent;
+import kdg.be.team13.bandit_games.common.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import java.util.List;
 
 @Component
 public class ChessExternalEventTranslator {
@@ -18,7 +18,7 @@ public class ChessExternalEventTranslator {
 
     private final InternalEventPublisher publisher;
 
-    //more specialised mapper because of Java LocalDateTime deserialization issues
+    // more specialised mapper because of Java LocalDateTime deserialization issues
     private final ObjectMapper mapper = new ObjectMapper()
             .registerModule(new JavaTimeModule())
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
@@ -81,7 +81,6 @@ public class ChessExternalEventTranslator {
                 body.frontendUrl(),
                 body.pictureUrl(),
                 body.availableAchievements(),
-                body.messageType(),
                 body.timestamp()
         );
 
@@ -90,22 +89,69 @@ public class ChessExternalEventTranslator {
 
     private void handleGameCreated(final ChessExternalGameCreatedMessage body) {
         log.info("Received GameCreatedEvent: {}", body);
-        // TODO Map ExternalGameCreatedMessage to internal GameCreatedEvent and publish
+
+        GameCreatedEvent internal = new GameCreatedEvent(
+                body.gameId(),
+                List.of(body.whitePlayerId(), body.blackPlayerId()),
+                body.timestamp()
+        );
+
+        publisher.publishEvent(internal);
     }
 
     private void handleGameUpdated(final ChessExternalGameUpdatedMessage body) {
         log.info("Received GameUpdatedEvent: {}", body);
-        // TODO Map ExternalGameUpdatedMessage to internal GameUpdatedEvent and publish
+
+        GameUpdatedEvent internal = new GameUpdatedEvent(
+                body.gameId(),
+                List.of(body.whitePlayerId(), body.blackPlayerId()),
+                body.timestamp()
+        );
+
+        publisher.publishEvent(internal);
     }
 
     private void handleGameEnded(final ChessExternalGameEndedMessage body) {
         log.info("Received GameEndedEvent: {}", body);
-        // TODO Map ExternalGameEndedMessage to internal GameEndedEvent (winner/loser/outcome) and publish
+
+        boolean isDraw = "DRAW".equalsIgnoreCase(body.endReason()) || "DRAW".equalsIgnoreCase(body.winner());
+
+        String winnerPlayerId = null;
+        if (!isDraw && body.winner() != null) {
+            if ("WHITE".equalsIgnoreCase(body.winner())) {
+                winnerPlayerId = body.whitePlayerId();
+            } else if ("BLACK".equalsIgnoreCase(body.winner())) {
+                winnerPlayerId = body.blackPlayerId();
+            }
+        }
+
+        GameEndedEvent internal = new GameEndedEvent(
+                body.gameId(),
+                winnerPlayerId,
+                isDraw,
+                body.totalMoves(),
+                body.timestamp()
+        );
+
+        publisher.publishEvent(internal);
     }
 
     private void handleMoveMade(final ChessExternalMoveMadeMessage body) {
         log.info("Received MoveMadeEvent: {}", body);
-        // TODO Map ExternalMoveMadeMessage to internal MoveMadeEvent and publish
+
+        MoveMadeEvent internal = new MoveMadeEvent(
+                body.gameId(),
+                getPlayerIdFromMove(body.player(), body.whitePlayerId(), body.blackPlayerId()),
+                body.moveNumber(),
+                body.moveTime(),
+                body.timestamp()
+        );
+
+        publisher.publishEvent(internal);
+    }
+
+    private String getPlayerIdFromMove(String player, String whitePlayerId, String blackPlayerId) {
+        return "WHITE".equalsIgnoreCase(player) ? whitePlayerId : blackPlayerId;
     }
 
     private void handleAchievementAcquired(final ChessExternalAchievementAcquiredMessage body) {
@@ -114,7 +160,6 @@ public class ChessExternalEventTranslator {
         AchievementAcquiredEvent internal = new AchievementAcquiredEvent(
                 body.gameId(),
                 body.playerId(),
-                body.playerName(),
                 body.achievementType(),
                 body.achievementDescription(),
                 body.timestamp()

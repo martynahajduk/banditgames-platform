@@ -4,8 +4,10 @@ import java.time.LocalDateTime;
 
 public record ChessExternalGameEndedMessage(
         String gameId,
-        String whitePlayer,
-        String blackPlayer,
+        String whitePlayerId,
+        String whitePlayerName,
+        String blackPlayerId,
+        String blackPlayerName,
         String finalFen,
         String endReason,
         String winner,

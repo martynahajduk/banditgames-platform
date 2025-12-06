@@ -8,14 +8,13 @@ public record AchievementAcquiredEvent(
         EventCatalog eventCatalog,
         UUID gameId,
         UUID playerId,
-        String playerName,
         String name,
         String description,
         LocalDateTime timestamp
 ) implements DomainEvent{
-    public AchievementAcquiredEvent(String gameId, String playerId, String playerName, String name,
+    public AchievementAcquiredEvent(String gameId, String playerId, String name,
                                     String description, LocalDateTime timestamp) {
-        this(UUID.randomUUID(), EventCatalog.ACHIEVEMENT_ACQUIRED, UUID.fromString(gameId), UUID.fromString(playerId), playerName, name, description, timestamp);
+        this(UUID.randomUUID(), EventCatalog.ACHIEVEMENT_ACQUIRED, UUID.fromString(gameId), UUID.fromString(playerId), name, description, timestamp);
     }
 
     @Override
