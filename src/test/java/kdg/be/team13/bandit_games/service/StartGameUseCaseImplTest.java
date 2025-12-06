@@ -1,6 +1,5 @@
 package kdg.be.team13.bandit_games.service;
 
-import kdg.be.team13.bandit_games.game.controller.GameStartedEventListener;
 import kdg.be.team13.bandit_games.platform.adapter.out.entities.*;
 import kdg.be.team13.bandit_games.platform.adapter.out.repositories.*;
 import kdg.be.team13.bandit_games.platform.core.StartGameUseCaseImpl;
@@ -13,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.utility.TestcontainersConfiguration;
@@ -26,7 +24,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.instancio.Select.field;
 
 @SpringBootTest
-@MockBean(GameStartedEventListener.class)  // DISABLES GameService NPE
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import(TestcontainersConfiguration.class)
 @Transactional
