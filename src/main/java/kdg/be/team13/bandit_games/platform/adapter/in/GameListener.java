@@ -3,12 +3,16 @@ package kdg.be.team13.bandit_games.platform.adapter.in;
 import kdg.be.team13.bandit_games.common.*;
 import kdg.be.team13.bandit_games.platform.port.in.commands.AcquireAchievementCommand;
 import kdg.be.team13.bandit_games.platform.port.in.commands.CreateGameCommand;
+import kdg.be.team13.bandit_games.platform.port.in.commands.SaveGameSessionProjectionCommand;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.AcquireAchievementUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.CreateGameUseCase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Component
 public class GameListener {
@@ -43,6 +47,16 @@ public class GameListener {
     @ApplicationModuleListener
     public void onGameCreated(final GameCreatedEvent event){
         log.error("Received GameCreatedEvent: {}", event);
+
+        final SaveGameSessionProjectionCommand command = new SaveGameSessionProjectionCommand(
+                event.gameId(),
+                event.players(),
+                event.eventPit()
+        );
+
+
+
+
 
     }
 
