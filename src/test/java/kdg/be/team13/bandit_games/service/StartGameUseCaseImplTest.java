@@ -57,6 +57,7 @@ class StartGameUseCaseImplTest {
                 .set(field(PlayerJpaEntity::getSurname), "Snow")
                 .set(field(PlayerJpaEntity::getUsername), "johnsnow")
                 .set(field(PlayerJpaEntity::getEarnedAchievements), new ArrayList<>())
+                .set(field(PlayerJpaEntity::getStats), new ArrayList<>())
                 .create();
         playerJpaRepository.saveAndFlush(host);
 
@@ -76,6 +77,7 @@ class StartGameUseCaseImplTest {
                 .set(field(PlayerJpaEntity::getSurname), "Grimes")
                 .set(field(PlayerJpaEntity::getUsername), "rickgrimes")
                 .set(field(PlayerJpaEntity::getEarnedAchievements), new ArrayList<>())
+                .set(field(PlayerJpaEntity::getStats), new ArrayList<>())
                 .create();
         playerJpaRepository.saveAndFlush(player);
     }

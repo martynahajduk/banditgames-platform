@@ -1,5 +1,6 @@
 package kdg.be.team13.bandit_games.platform.core;
 
+import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.platform.domain.*;
 import kdg.be.team13.bandit_games.platform.port.in.dto.LobbyInvitationDto;
 import kdg.be.team13.bandit_games.platform.port.in.queries.GetMyLobbyInvitationsQuery;
@@ -16,6 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
+@Transactional
 public class GetMyLobbyInvitationsUseCaseImpl implements GetMyLobbyInvitationsUseCase {
 
     private static final Logger log = LoggerFactory.getLogger(GetMyLobbyInvitationsUseCaseImpl.class);
