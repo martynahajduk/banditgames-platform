@@ -9,6 +9,8 @@ public class GameSession {
 
     private final GameSessionId id;
 
+    private final MatchType matchType;
+
     private List<PlayerId> players;
 
     private LocalDateTime createdAt;
@@ -22,6 +24,7 @@ public class GameSession {
     private Integer totalMoves;
 
     public GameSession(GameSessionId id,
+                       MatchType matchType,
                        List<PlayerId> players,
                        LocalDateTime createdAt,
                        LocalDateTime endedAt,
@@ -30,6 +33,7 @@ public class GameSession {
                        Integer totalMoves) {
 
         this.id = id;
+        this.matchType = matchType;
         this.players = new ArrayList<>(players);
         this.createdAt = createdAt;
         this.endedAt = endedAt;
@@ -38,9 +42,9 @@ public class GameSession {
         this.totalMoves = totalMoves;
     }
 
-    public static GameSession create(UUID id, List<UUID> players, LocalDateTime createdAt,
+    public static GameSession create(UUID id, MatchType matchType, List<UUID> players, LocalDateTime createdAt,
                                      LocalDateTime endedAt, UUID winner, boolean isDraw, Integer totalMoves) {
-        return new GameSession(GameSessionId.of(id),
+        return new GameSession(GameSessionId.of(id), matchType,
                 players.stream().map(PlayerId::of).toList(),
                 createdAt, endedAt, PlayerId.of(winner), isDraw, totalMoves);
     }
@@ -71,6 +75,10 @@ public class GameSession {
 
     public Integer getTotalMoves() {
         return totalMoves;
+    }
+
+    public MatchType getMatchType() {
+        return matchType;
     }
 
     public void updatePlayers(List<UUID> players){

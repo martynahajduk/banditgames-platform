@@ -17,7 +17,7 @@ public class GameSessionMapper {
                 .map(PlayerId::value)
                 .toList();
 
-        return new GameSessionJpaEntity(gameSession.id().id(), jpaPlayers, gameSession.createdAt(),
+        return new GameSessionJpaEntity(gameSession.id().id(), gameSession.getMatchType(), jpaPlayers, gameSession.createdAt(),
                 gameSession.endedAt(),
                 gameSession.getWinner() != null ? gameSession.getWinner().value() : null,
                 gameSession.draw(),
@@ -26,6 +26,7 @@ public class GameSessionMapper {
 
     public GameSession toDomain(GameSessionJpaEntity entity) {
         return GameSession.create(entity.getSessionId(),
+                entity.getMatchType(),
                 entity.getPlayers(),
                 entity.getCreatedAt(),
                 entity.getEndedAt(),

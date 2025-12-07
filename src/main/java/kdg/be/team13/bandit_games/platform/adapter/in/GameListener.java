@@ -1,6 +1,7 @@
 package kdg.be.team13.bandit_games.platform.adapter.in;
 
 import kdg.be.team13.bandit_games.common.*;
+import kdg.be.team13.bandit_games.platform.domain.MatchType;
 import kdg.be.team13.bandit_games.platform.port.in.commands.*;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.*;
 import org.slf4j.Logger;
@@ -57,6 +58,7 @@ public class GameListener {
         final CreateGameSessionProjectionCommand command = new CreateGameSessionProjectionCommand(
                 event.eventId(),
                 event.gameId(),
+                MatchType.valueOf(event.matchType()),
                 event.players(),
                 event.eventPit(),
                 event.eventCatalog()

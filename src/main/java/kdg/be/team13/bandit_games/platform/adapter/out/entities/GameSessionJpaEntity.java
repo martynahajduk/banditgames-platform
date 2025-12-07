@@ -1,6 +1,7 @@
 package kdg.be.team13.bandit_games.platform.adapter.out.entities;
 
 import jakarta.persistence.*;
+import kdg.be.team13.bandit_games.platform.domain.MatchType;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -14,6 +15,10 @@ public class GameSessionJpaEntity {
     @Id
     @Column(name = "session_id")
     private UUID sessionId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "match_type", nullable = false)
+    private MatchType matchType;
 
     @ElementCollection
     @CollectionTable(
@@ -38,7 +43,7 @@ public class GameSessionJpaEntity {
     @Column(name = "total_moves")
     private Integer totalMoves;
 
-    public GameSessionJpaEntity(UUID sessionId, List<UUID> players, LocalDateTime createdAt,
+    public GameSessionJpaEntity(UUID sessionId, MatchType matchType, List<UUID> players, LocalDateTime createdAt,
                                 LocalDateTime endedAt, UUID winner, Boolean isDraw, Integer totalMoves) {
         setSessionId(sessionId);
         setPlayers(players);
@@ -107,6 +112,14 @@ public class GameSessionJpaEntity {
 
     public void setTotalMoves(Integer totalMoves) {
         this.totalMoves = totalMoves;
+    }
+
+    public MatchType getMatchType() {
+        return matchType;
+    }
+
+    public void setMatchType(MatchType matchType) {
+        this.matchType = matchType;
     }
 }
 

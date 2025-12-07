@@ -92,6 +92,7 @@ public class ChessExternalEventTranslator {
 
         GameCreatedEvent internal = new GameCreatedEvent(
                 body.gameId(),
+                "HUMAN_VS_HUMAN",
                 List.of(body.whitePlayerId(), body.blackPlayerId()),
                 body.timestamp()
         );

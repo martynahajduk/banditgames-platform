@@ -41,6 +41,31 @@ public class Player {
         this.stats.addAll(stats);
     }
 
+    public void updateStats(GameSession session, UUID winnerId, boolean isDraw) {
+        PlayerStats stats = statsFor(session.getMatchType());
+
+        if (isDraw) {
+            stats.recordDraw();
+            return;
+        }
+
+        if (this.id.value().equals(winnerId)) {
+            stats.recordWin();
+        } else {
+            stats.recordLoss();
+        }
+    }
+
+    public PlayerStats statsFor(MatchType matchType) {
+        return stats.stream()
+                .filter(s -> s.getMatchType() == matchType)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException(
+                        "Player does not have stats for match type: " + matchType));
+    }
+
+
+
     public static Player create(String username, String surname, String name) {
         return new Player(PlayerId.newId(), username, surname, name);
     }
