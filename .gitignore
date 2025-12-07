@@ -10,6 +10,9 @@ infrastructure/idp_mysql_data_bandit/**
 infrastructure/init-scripts/**
 infrastructure/postgresql/**
 infrastructure/rabbitmq/**
+infrastructure_test/init-scripts
+infrastructure_test/postgresql/**
+infrastructure_test/rabbitmq/**
 
 
 ### STS ###
