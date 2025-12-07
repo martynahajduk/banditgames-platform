@@ -18,7 +18,7 @@ public record AcquireAchievementCommand(
     public AcquireAchievementCommand {
         Assert.notNull(eventId, "eventId must not be null");
         Assert.notNull(eventCatalog, "eventCatalog must not be null");
-        Assert.notNull(gameId, "gameId must not be null");
+        Assert.notNull(gameId, "gameSessionId must not be null");
         Assert.notNull(playerId, "playerId must not be null");
         Assert.notNull(name, "name must not be null");
         Assert.notNull(description, "description must not be null");

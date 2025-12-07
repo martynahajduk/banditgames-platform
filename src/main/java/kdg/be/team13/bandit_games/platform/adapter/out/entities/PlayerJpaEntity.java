@@ -1,7 +1,6 @@
 package kdg.be.team13.bandit_games.platform.adapter.out.entities;
 
 import jakarta.persistence.*;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -59,6 +58,10 @@ public class PlayerJpaEntity {
     )
     @Column(name = "lobby_id")
     private List<UUID> lobbyInvitationIds = new ArrayList<>();
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "player_id", referencedColumnName = "id")
+    private List<PlayerStatsJpaEntity> stats = new ArrayList<>();
 
     public PlayerJpaEntity(UUID id, String name, String surname, String username) {
         this.id = id;
@@ -140,5 +143,13 @@ public class PlayerJpaEntity {
 
     public void setEarnedAchievements(List<EarnedAchievementJpaEntity> earnedAchievements) {
         this.earnedAchievements = new ArrayList<>(earnedAchievements);
+    }
+
+    public List<PlayerStatsJpaEntity> getStats() {
+        return stats;
+    }
+
+    public void setStats(List<PlayerStatsJpaEntity> stats) {
+        this.stats = new ArrayList<>(stats);
     }
 }

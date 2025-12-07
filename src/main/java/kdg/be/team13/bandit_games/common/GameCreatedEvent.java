@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 public record GameCreatedEvent(
+        UUID eventId,
         UUID gameId,
         List<UUID> players,
         LocalDateTime eventPit,
@@ -12,7 +13,7 @@ public record GameCreatedEvent(
 )implements DomainEvent{
 
     public GameCreatedEvent(String gameId, List<String> players, LocalDateTime eventPit) {
-        this(UUID.fromString(gameId),
+        this(UUID.randomUUID(), UUID.fromString(gameId),
                 players.stream().map(UUID::fromString).toList(),
                 eventPit,
                 EventCatalog.GAME_CREATED);

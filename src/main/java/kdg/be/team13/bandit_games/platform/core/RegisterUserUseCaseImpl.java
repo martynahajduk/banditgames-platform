@@ -30,8 +30,7 @@ public class RegisterUserUseCaseImpl implements RegisterUserUseCase {
         }
 
         // Only create new player if they don't exist
-        Player player = new Player(
-                PlayerId.of(command.id()),
+        Player player = Player.create(
                 command.username(),
                 command.surname(),
                 command.name()

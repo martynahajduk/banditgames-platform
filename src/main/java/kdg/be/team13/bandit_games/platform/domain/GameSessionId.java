@@ -4,7 +4,7 @@ import java.util.UUID;
 
 public record GameSessionId(UUID id) {
 
-    private static GameSessionId of(final UUID id){
+    public static GameSessionId of(final UUID id){
         return new GameSessionId(id);
     }
 }
