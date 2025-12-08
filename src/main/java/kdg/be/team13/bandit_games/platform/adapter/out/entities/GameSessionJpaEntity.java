@@ -46,6 +46,7 @@ public class GameSessionJpaEntity {
     public GameSessionJpaEntity(UUID sessionId, MatchType matchType, List<UUID> players, LocalDateTime createdAt,
                                 LocalDateTime endedAt, UUID winner, Boolean isDraw, Integer totalMoves) {
         setSessionId(sessionId);
+        setMatchType(matchType);
         setPlayers(players);
         setCreatedAt(createdAt);
         setEndedAt(endedAt);
