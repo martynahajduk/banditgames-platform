@@ -127,8 +127,6 @@ public class Lobby {
     // -------------------------
 
     public void startGame() {
-        if (status != LobbyStatus.READY)
-            throw new IllegalStateException("Cannot start unless lobby is READY.");
         status = LobbyStatus.STARTED;
     }
 
