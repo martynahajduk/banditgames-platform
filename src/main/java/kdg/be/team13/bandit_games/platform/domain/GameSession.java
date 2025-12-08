@@ -44,9 +44,11 @@ public class GameSession {
 
     public static GameSession create(UUID id, MatchType matchType, List<UUID> players, LocalDateTime createdAt,
                                      LocalDateTime endedAt, UUID winner, boolean isDraw, Integer totalMoves) {
+        PlayerId winnerId = winner != null ? PlayerId.of(winner) : null;
+
         return new GameSession(GameSessionId.of(id), matchType,
                 players.stream().map(PlayerId::of).toList(),
-                createdAt, endedAt, PlayerId.of(winner), isDraw, totalMoves);
+                createdAt, endedAt, winnerId, isDraw, totalMoves);
     }
 
     public GameSessionId id() {
