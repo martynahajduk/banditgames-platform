@@ -9,6 +9,8 @@ import kdg.be.team13.bandit_games.common.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+
+import java.net.URI;
 import java.util.List;
 
 @Component
@@ -34,7 +36,7 @@ public class ChessExternalEventTranslator {
                         mapper.readValue(rawJson, ChessExternalGameRegisteredMessage.class);
                 case "game.created" ->
                         mapper.readValue(rawJson, ChessExternalGameCreatedMessage.class);
-                case "game.player.names.updated" ->
+                case "game.players.updated" ->
                         mapper.readValue(rawJson, ChessExternalGameUpdatedMessage.class);
                 case "game.ended" ->
                         mapper.readValue(rawJson, ChessExternalGameEndedMessage.class);
@@ -58,7 +60,7 @@ public class ChessExternalEventTranslator {
                     handleGameRegistered((ChessExternalGameRegisteredMessage) body);
             case "game.created" ->
                     handleGameCreated((ChessExternalGameCreatedMessage) body);
-            case "game.player.names.updated" ->
+            case "game.players.updated" ->
                     handleGameUpdated((ChessExternalGameUpdatedMessage) body);
             case "game.ended" ->
                     handleGameEnded((ChessExternalGameEndedMessage) body);
@@ -74,11 +76,15 @@ public class ChessExternalEventTranslator {
     private void handleGameRegistered(final ChessExternalGameRegisteredMessage body) {
         log.info("Received GameRegisteredEvent: {}", body);
 
+        String fullUrl = body.frontendUrl(); // e.g. http://localhost:3333/game/...
+
+        URI uri = URI.create(fullUrl);
+        String hostAndPort = uri.getHost() + ":" + uri.getPort();
         GameRegisteredEvent internal = new GameRegisteredEvent(
                 body.registrationId(),
                 "Chess",
                 "A strategic 2-player game with white and black pieces.",
-                body.frontendUrl(),
+                hostAndPort,
                 body.pictureUrl(),
                 body.availableAchievements(),
                 body.timestamp()

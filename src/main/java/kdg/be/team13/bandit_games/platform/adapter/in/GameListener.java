@@ -39,6 +39,9 @@ public class GameListener {
 
     @ApplicationModuleListener
     public void onGameRegistered(final GameRegisteredEvent event){
+        log.error("Received GameRegisteredEvent: {}", event);
+
+
         final CreateGameCommand command = new CreateGameCommand(
                 event.registrationId(),
                 event.name(),
