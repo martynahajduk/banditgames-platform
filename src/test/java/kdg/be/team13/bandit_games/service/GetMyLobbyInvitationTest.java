@@ -73,6 +73,7 @@ class GetMyLobbyInvitationTest {
                 .set(field(PlayerJpaEntity::getSurname), "khaled")
                 .set(field(PlayerJpaEntity::getUsername), "Beast")
                 .set(field(PlayerJpaEntity::getEarnedAchievements), new ArrayList<>())
+                .set(field(PlayerJpaEntity::getStats), new ArrayList<>())
                 .create();
         playerJpaRepository.saveAndFlush(host);
 
@@ -93,6 +94,7 @@ class GetMyLobbyInvitationTest {
                 .set(field(PlayerJpaEntity::getUsername), "janesmith")
                 .set(field(PlayerJpaEntity::getLobbyInvitationIds), List.of(lobbyId))
                 .set(field(PlayerJpaEntity::getEarnedAchievements), new ArrayList<>())
+                .set(field(PlayerJpaEntity::getStats), new ArrayList<>())
                 .create();
         playerJpaRepository.saveAndFlush(player);
     }

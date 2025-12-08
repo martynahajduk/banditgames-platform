@@ -42,6 +42,7 @@ class SearchPlayersServiceTest {
                 .set(field(PlayerJpaEntity::getName), "Johny")
                 .set(field(PlayerJpaEntity::getSurname), "Deep")
                 .set(field(PlayerJpaEntity::getEarnedAchievements), new ArrayList<>())
+                .set(field(PlayerJpaEntity::getStats), new ArrayList<>())
                 .create();
 
 

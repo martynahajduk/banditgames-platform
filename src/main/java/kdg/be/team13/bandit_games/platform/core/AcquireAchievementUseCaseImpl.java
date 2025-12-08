@@ -35,9 +35,11 @@ public class AcquireAchievementUseCaseImpl implements AcquireAchievementUseCase 
 
     @Override
     public void acquireAchievement(AcquireAchievementCommand command) {
+        GameId gameId = GameId.of(command.gameId());
 
-        Game game = loadGamePort.loadById(GameId.of(command.gameId()))
-                .orElseThrow(() -> new IllegalArgumentException("Game not found"));
+        // This handles the race condition where achievements arrive after game ends
+        Game game = loadGamePort.loadByIdAnyStatus(gameId)
+                .orElseThrow(() -> new IllegalArgumentException("Game not found: " + gameId));
 
         Player player = loadPlayerPort.loadPlayer(command.playerId())
                 .orElseThrow(() -> new IllegalArgumentException("Player not found"));
@@ -47,5 +49,8 @@ public class AcquireAchievementUseCaseImpl implements AcquireAchievementUseCase 
         player.acquireAchievement(achievement.id());
 
         savePlayerPort.saveWithAchievements(player);
+
+        log.info("Achievement '{}' acquired by player {} for game {}",
+                command.name(), command.playerId(), gameId);
     }
 }

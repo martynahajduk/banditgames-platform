@@ -35,7 +35,7 @@ public class CreateLobbyUseCaseImpl implements CreateLobbyUseCase {
 
         //TODO: check ownership
 //        loadPlayerPort.loadPlayer(command.hostId());
-//        loadGamePort.loadById(new GameId(command.gameId()));
+//        loadGamePort.loadById(new GameId(command.gameSessionId()));
 
         Lobby lobby = Lobby.create(
                 new PlayerId(command.hostId()),

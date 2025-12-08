@@ -42,4 +42,14 @@ public class GameJpaAdapter implements SaveGamePort,
                 .map(mapper::toDomain)
                 .toList();
     }
+
+    @Override
+    public Optional<Game> loadEndedGameById(GameId gameId) {
+        return repository.findById(gameId.uuid()).map(mapper::toDomain);
+    }
+
+    @Override
+    public Optional<Game> loadByIdAnyStatus(GameId gameId) {
+        return LoadGamePort.super.loadByIdAnyStatus(gameId);
+    }
 }

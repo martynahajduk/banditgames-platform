@@ -6,7 +6,7 @@ import kdg.be.team13.bandit_games.platform.domain.Player;
 import kdg.be.team13.bandit_games.platform.domain.PlayerId;
 import kdg.be.team13.bandit_games.platform.exceptions.PlayerNotFoundException;
 import kdg.be.team13.bandit_games.platform.port.in.commands.AcceptLobbyInvitationCommand;
-import kdg.be.team13.bandit_games.platform.port.in.commands.AcceptLobbyInvitationUseCase;
+import kdg.be.team13.bandit_games.platform.port.in.useCases.AcceptLobbyInvitationUseCase;
 import kdg.be.team13.bandit_games.platform.port.out.LoadLobbyPort;
 import kdg.be.team13.bandit_games.platform.port.out.LoadPlayerPort;
 import kdg.be.team13.bandit_games.platform.port.out.SaveLobbyPort;

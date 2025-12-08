@@ -1,18 +1,13 @@
 package kdg.be.team13.bandit_games.platform.adapter.in;
 
 import kdg.be.team13.bandit_games.common.*;
-import kdg.be.team13.bandit_games.platform.port.in.commands.AcquireAchievementCommand;
-import kdg.be.team13.bandit_games.platform.port.in.commands.CreateGameCommand;
-import kdg.be.team13.bandit_games.platform.port.in.commands.SaveGameSessionProjectionCommand;
-import kdg.be.team13.bandit_games.platform.port.in.useCases.AcquireAchievementUseCase;
-import kdg.be.team13.bandit_games.platform.port.in.useCases.CreateGameUseCase;
+import kdg.be.team13.bandit_games.platform.domain.MatchType;
+import kdg.be.team13.bandit_games.platform.port.in.commands.*;
+import kdg.be.team13.bandit_games.platform.port.in.useCases.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
-
-import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Component
 public class GameListener {
@@ -22,16 +17,31 @@ public class GameListener {
 
     private final AcquireAchievementUseCase acquireAchievementUseCase;
 
+    private final SaveGameSessionProjector saveGameSessionProjector;
+
+    private final UpdateGameSessionPlayersProjector updateGameSessionPlayersProjector;
+
+    private final UpdateGameSessionEndProjector updateGameSessionEndProjector;
+
 
 
     public GameListener(final CreateGameUseCase createGameUseCase,
-                        final AcquireAchievementUseCase acquireAchievementUseCase) {
+                        final AcquireAchievementUseCase acquireAchievementUseCase,
+                        final SaveGameSessionProjector saveGameSessionProjector,
+                        final UpdateGameSessionPlayersProjector updateGameSessionPlayersProjector,
+                        final UpdateGameSessionEndProjector updateGameSessionEndProjector) {
         this.createGameUseCase = createGameUseCase;
         this.acquireAchievementUseCase = acquireAchievementUseCase;
+        this.saveGameSessionProjector = saveGameSessionProjector;
+        this.updateGameSessionPlayersProjector = updateGameSessionPlayersProjector;
+        this.updateGameSessionEndProjector = updateGameSessionEndProjector;
     }
 
     @ApplicationModuleListener
     public void onGameRegistered(final GameRegisteredEvent event){
+        log.error("Received GameRegisteredEvent: {}", event);
+
+
         final CreateGameCommand command = new CreateGameCommand(
                 event.registrationId(),
                 event.name(),
@@ -48,21 +58,31 @@ public class GameListener {
     public void onGameCreated(final GameCreatedEvent event){
         log.error("Received GameCreatedEvent: {}", event);
 
-        final SaveGameSessionProjectionCommand command = new SaveGameSessionProjectionCommand(
+        final CreateGameSessionProjectionCommand command = new CreateGameSessionProjectionCommand(
+                event.eventId(),
                 event.gameId(),
+                MatchType.valueOf(event.matchType()),
                 event.players(),
-                event.eventPit()
+                event.eventPit(),
+                event.eventCatalog()
         );
 
-
-
-
-
+        this.saveGameSessionProjector.project(command);
     }
 
     @ApplicationModuleListener
     public void onGameUpdated(final GameUpdatedEvent event){
         log.error("Received GameUpdatedEvent: {}", event);
+
+        final UpdateGameSessionPlayersProjectionCommand command = new UpdateGameSessionPlayersProjectionCommand(
+                event.eventId(),
+                event.gameId(),
+                event.players(),
+                event.eventPit(),
+                event.eventCatalog()
+        );
+
+        this.updateGameSessionPlayersProjector.project(command);
 
     }
 
@@ -70,6 +90,17 @@ public class GameListener {
     public void onGameEnded(final GameEndedEvent event){
         log.error("Received GameEndedEvent: {}", event);
 
+        final UpdateGameSessionEndProjectionCommand command = new UpdateGameSessionEndProjectionCommand(
+                event.eventId(),
+                event.gameId(),
+                event.winner(),
+                event.isDraw(),
+                event.totalMoves(),
+                event.eventCatalog(),
+                event.eventPit()
+        );
+
+        this.updateGameSessionEndProjector.project(command);
     }
 
     @ApplicationModuleListener

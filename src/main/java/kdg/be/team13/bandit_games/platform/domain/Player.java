@@ -14,6 +14,7 @@ public class Player {
     private List<PlayerId> friends = new ArrayList<>();
     private List<PlayerId> pendingInvitations = new ArrayList<>();
     private List<UUID> lobbyInvitations = new ArrayList<>();
+    private List<PlayerStats> stats = new ArrayList<>();
 
 
     public Player(PlayerId id, String username, String surname, String name) {
@@ -21,12 +22,13 @@ public class Player {
         this.username = username;
         this.surname = surname;
         this.name = name;
+        initializeStats();
     }
 
     public Player(PlayerId id, String name, String surname, String username, List<GameId> favouriteGames,
                   List<AchievementId> achievements,
                   List<PlayerId> friends, List<PlayerId> pendingInvitations,
-                  List<UUID> lobbyInvitations) {
+                  List<UUID> lobbyInvitations, List<PlayerStats> stats) {
         this.id = id;
         this.name = name;
         this.surname = surname;
@@ -36,10 +38,41 @@ public class Player {
         this.friends = friends;
         this.pendingInvitations = pendingInvitations;
         this.lobbyInvitations = lobbyInvitations;
+        this.stats.addAll(stats);
     }
 
-    public static Player create(String name, String surname, String username) {
-        return new Player(PlayerId.newId(), name, surname, username);
+    public void updateStats(GameSession session, UUID winnerId, boolean isDraw) {
+        PlayerStats stats = statsFor(session.getMatchType());
+
+        if (isDraw) {
+            stats.recordDraw();
+            return;
+        }
+
+        if (this.id.value().equals(winnerId)) {
+            stats.recordWin();
+        } else {
+            stats.recordLoss();
+        }
+    }
+
+    public PlayerStats statsFor(MatchType matchType) {
+        return stats.stream()
+                .filter(s -> s.getMatchType() == matchType)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException(
+                        "Player does not have stats for match type: " + matchType));
+    }
+
+
+
+    public static Player create(String username, String surname, String name) {
+        return new Player(PlayerId.newId(), username, surname, name);
+    }
+
+    private void initializeStats() {
+        stats.add(PlayerStats.create(this.id, MatchType.HUMAN_VS_HUMAN));
+        stats.add(PlayerStats.create(this.id, MatchType.HUMAN_VS_AI));
     }
 
     public void sendFriendRequest(Player targetPlayer) {
@@ -185,5 +218,9 @@ public boolean isFriendsWith(String friendId) {
     public List<AchievementId> getAchievements() {
         return new ArrayList<>(achievements);
     }
-}
 
+    // new getter for stats
+    public List<PlayerStats> getStats() {
+        return new ArrayList<>(stats);
+    }
+}
