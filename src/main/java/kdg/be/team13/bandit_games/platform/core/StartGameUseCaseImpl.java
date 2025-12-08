@@ -18,11 +18,11 @@ public class StartGameUseCaseImpl implements StartGameUseCase {
 
     private static final Logger log = LoggerFactory.getLogger(StartGameUseCaseImpl.class);
 
-    private final List<SaveLobbyPort> saveLobbyPort;
+    private final SaveLobbyPort saveLobbyPort;
     private final LoadLobbyPort loadLobbyPort;
     private final LoadGamePort loadGamePort;
 
-    public StartGameUseCaseImpl(List<SaveLobbyPort> saveLobbyPort, LoadLobbyPort loadLobbyPort,
+    public StartGameUseCaseImpl(SaveLobbyPort saveLobbyPort, LoadLobbyPort loadLobbyPort,
                                 LoadGamePort loadGamePort) {
         this.saveLobbyPort = saveLobbyPort;
         this.loadLobbyPort = loadLobbyPort;
@@ -34,15 +34,9 @@ public class StartGameUseCaseImpl implements StartGameUseCase {
         Lobby lobby = loadLobbyPort.load(command.lobbyId())
                 .orElseThrow(() -> new IllegalArgumentException("Lobby not found"));
 
-        Game game = loadGamePort.loadById(lobby.gameId()).orElseThrow(
-                () -> new IllegalArgumentException("Game with id: " + lobby.gameId().uuid() + " for this lobby not found!")
-        );
+        lobby.startGame();
 
-        lobby.startGame(command.matchType(), command.difficulty());
-
-        saveLobbyPort.forEach(port -> port.save(lobby));
-
-        log.info("Lobby {} started with match type {}", lobby.id().uuid(), command.matchType());
+        saveLobbyPort.save(lobby);
 
         return lobby;
     }
