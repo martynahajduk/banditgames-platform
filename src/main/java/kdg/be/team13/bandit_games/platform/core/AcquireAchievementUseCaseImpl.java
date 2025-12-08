@@ -13,8 +13,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 @Transactional
 public class AcquireAchievementUseCaseImpl implements AcquireAchievementUseCase {
@@ -35,22 +33,16 @@ public class AcquireAchievementUseCaseImpl implements AcquireAchievementUseCase 
 
     @Override
     public void acquireAchievement(AcquireAchievementCommand command) {
-        GameId gameId = GameId.of(command.gameId());
-
-        // This handles the race condition where achievements arrive after game ends
-        Game game = loadGamePort.loadByIdAnyStatus(gameId)
-                .orElseThrow(() -> new IllegalArgumentException("Game not found: " + gameId));
 
         Player player = loadPlayerPort.loadPlayer(command.playerId())
                 .orElseThrow(() -> new IllegalArgumentException("Player not found"));
 
-        Achievement achievement = game.getAchievement(command.name());
+        //get the correct achievement by game id (not game session id)
 
-        player.acquireAchievement(achievement.id());
+        //Achievement achievement = game.getAchievement(command.name());
+
+        //player.acquireAchievement(achievement.id());
 
         savePlayerPort.saveWithAchievements(player);
-
-        log.info("Achievement '{}' acquired by player {} for game {}",
-                command.name(), command.playerId(), gameId);
     }
 }
