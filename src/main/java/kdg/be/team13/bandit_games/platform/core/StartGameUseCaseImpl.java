@@ -1,5 +1,6 @@
 package kdg.be.team13.bandit_games.platform.core;
 
+import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.platform.domain.Game;
 import kdg.be.team13.bandit_games.platform.domain.Lobby;
 import kdg.be.team13.bandit_games.platform.port.in.commands.StartGameCommand;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
+@Transactional
 public class StartGameUseCaseImpl implements StartGameUseCase {
 
     private static final Logger log = LoggerFactory.getLogger(StartGameUseCaseImpl.class);

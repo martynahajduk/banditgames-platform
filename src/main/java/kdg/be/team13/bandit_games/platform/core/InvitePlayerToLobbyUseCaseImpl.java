@@ -1,5 +1,6 @@
 package kdg.be.team13.bandit_games.platform.core;
 
+import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.platform.domain.Lobby;
 import kdg.be.team13.bandit_games.platform.domain.Player;
 import kdg.be.team13.bandit_games.platform.domain.PlayerId;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
+@Transactional
 public class InvitePlayerToLobbyUseCaseImpl implements InvitePlayerToLobbyUseCase {
     private static final Logger log = LoggerFactory.getLogger(InvitePlayerToLobbyUseCaseImpl.class);
 
