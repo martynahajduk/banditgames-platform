@@ -9,9 +9,9 @@ import kdg.be.team13.bandit_games.platform.domain.Lobby;
 import kdg.be.team13.bandit_games.platform.domain.MatchType;
 import kdg.be.team13.bandit_games.platform.domain.PlayerId;
 import kdg.be.team13.bandit_games.platform.port.in.commands.*;
+import kdg.be.team13.bandit_games.platform.port.in.queries.GetLobbyQuery;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.CreateLobbyUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.GetGameUrlUseCase;
-import kdg.be.team13.bandit_games.platform.port.in.useCases.InvitePlayerToLobbyUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.StartGameUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.*;
 import org.slf4j.Logger;
@@ -21,7 +21,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.UUID;
 
 
@@ -34,20 +33,22 @@ public class LobbyController {
     private final AcceptLobbyInvitationUseCase acceptLobbyInvitationUseCase;
     private final RejectLobbyInvitationUseCase rejectLobbyInvitationUseCase;
     private final GetGameUrlUseCase getGameUrlUseCase;
+    private final GetLobbyUseCase getLobbyUseCase;
 
     private static final Logger log = LoggerFactory.getLogger(LobbyController.class);
 
     public LobbyController(CreateLobbyUseCase createLobbyUseCase,
                            StartGameUseCase startGameUseCase,
-                           InvitePlayerToLobbyUseCase invitePlayerToLobbyUseCase,
                            AcceptLobbyInvitationUseCase acceptLobbyInvitationUseCase,
                            RejectLobbyInvitationUseCase rejectLobbyInvitationUseCase,
-                           GetGameUrlUseCase getGameUrlUseCase) {
+                           GetGameUrlUseCase getGameUrlUseCase,
+                           GetLobbyUseCase getLobbyUseCase) {
         this.createLobbyUseCase = createLobbyUseCase;
         this.startGameUseCase = startGameUseCase;
         this.acceptLobbyInvitationUseCase = acceptLobbyInvitationUseCase;
         this.rejectLobbyInvitationUseCase = rejectLobbyInvitationUseCase;
         this.getGameUrlUseCase = getGameUrlUseCase;
+        this.getLobbyUseCase = getLobbyUseCase;
     }
 
     @PostMapping
@@ -74,6 +75,27 @@ public class LobbyController {
                         AiDifficulty.valueOf(request.difficulty())
                 )
         );
+
+        final String gameUrl = getGameUrlUseCase.getGameUrl(lobby.gameId().uuid());
+
+        return ResponseEntity.ok().body(new StartGameResponse(
+                lobby.id().uuid(),
+                lobby.hostId().value(),
+                lobby.gameId().uuid(),
+                lobby.players().stream().map(PlayerId::value).toList(),
+                lobby.invitedPlayers().stream().map(PlayerId::value).toList(),
+                lobby.status().name(), gameUrl
+        ));
+    }
+
+    @GetMapping("/{lobbyId}/gameInfo")
+    public ResponseEntity<StartGameResponse> getGameStartInfoFromLobby(
+            @PathVariable String lobbyId
+    ) {
+
+        final GetLobbyQuery query = new GetLobbyQuery(lobbyId);
+
+        final Lobby lobby = getLobbyUseCase.getBy(query);
 
         final String gameUrl = getGameUrlUseCase.getGameUrl(lobby.gameId().uuid());
 
