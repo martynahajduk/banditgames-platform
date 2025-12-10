@@ -7,7 +7,7 @@ import java.util.UUID;
 
 public record UpdateGameSessionEndProjectionCommand(UUID eventId,
                                                     UUID gameSessionId,
-                                                    UUID winner,
+                                                    String winner,
                                                     boolean isDraw,
                                                     Integer totalMoves,
                                                     EventCatalog eventCatalog,

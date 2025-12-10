@@ -6,14 +6,14 @@ import java.util.UUID;
 
 public record GameUpdatedEvent(UUID eventId,
                               UUID gameId,
-                              List<UUID> players,
+                              List<String> players,
                               EventCatalog eventCatalog,
                               LocalDateTime eventPit) implements DomainEvent {
 
     public GameUpdatedEvent(String gameId, List<String> players,LocalDateTime eventPit) {
         this(UUID.randomUUID(),
                 UUID.fromString(gameId),
-                players.stream().map(UUID::fromString).toList(),
+                players,
                 EventCatalog.GAME_UPDATED,
                 eventPit);
     }

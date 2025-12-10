@@ -1,6 +1,7 @@
 package kdg.be.team13.bandit_games.platform.adapter.in;
 
 import kdg.be.team13.bandit_games.common.*;
+import kdg.be.team13.bandit_games.platform.domain.AiDifficulty;
 import kdg.be.team13.bandit_games.platform.domain.MatchType;
 import kdg.be.team13.bandit_games.platform.port.in.commands.*;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.*;
@@ -55,19 +56,24 @@ public class GameListener {
     }
 
     @ApplicationModuleListener
-    public void onGameCreated(final GameCreatedEvent event){
+    public void onGameCreated(final GameCreatedEvent event) {
+
         log.error("Received GameCreatedEvent: {}", event);
 
-        final CreateGameSessionProjectionCommand command = new CreateGameSessionProjectionCommand(
-                event.eventId(),
-                event.gameId(),
-                MatchType.valueOf(event.matchType()),
-                event.players(),
-                event.eventPit(),
-                event.eventCatalog()
-        );
+        AiDifficulty ai = AiDifficulty.safeParse(event.aiDifficulty());
 
-        this.saveGameSessionProjector.project(command);
+        CreateGameSessionProjectionCommand command =
+                new CreateGameSessionProjectionCommand(
+                        event.eventId(),
+                        event.gameId(),
+                        MatchType.valueOf(event.matchType()),
+                        ai,
+                        event.players(),
+                        event.eventPit(),
+                        event.eventCatalog()
+                );
+
+        saveGameSessionProjector.project(command);
     }
 
     @ApplicationModuleListener

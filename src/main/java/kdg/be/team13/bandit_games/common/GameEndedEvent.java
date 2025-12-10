@@ -6,7 +6,7 @@ import java.util.UUID;
 public record GameEndedEvent(
         UUID eventId,
         UUID gameId,
-        UUID winner,
+        String winner,
         boolean isDraw,
         Integer totalMoves,
         EventCatalog eventCatalog,
@@ -16,7 +16,7 @@ public record GameEndedEvent(
     public GameEndedEvent(String gameId, String winner, boolean isDraw, Integer totalMoves, LocalDateTime eventPit) {
         this(UUID.randomUUID(),
                 UUID.fromString(gameId),
-                UUID.fromString(winner),
+                winner,
                 isDraw,
                 totalMoves,
                 EventCatalog.GAME_ENDED,

@@ -22,7 +22,7 @@ public class ChessExternalGameListener {
         this.translator = translator;
     }
 
-    @RabbitListener(queues = RabbitMQTopology.PLATFORM_QUEUE)
+    @RabbitListener(queues = RabbitMQTopology.CHESS_QUEUE)
     public void onExternalEvent(Message message, @Header(AmqpHeaders.RECEIVED_ROUTING_KEY) String routingKey) {
         log.error("Registered external message!");
         log.error("routing key received : {}", routingKey);

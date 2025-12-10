@@ -21,7 +21,7 @@ public class SaveGameSessionProjectorImpl implements SaveGameSessionProjector {
     public void project(CreateGameSessionProjectionCommand command) {
 
         final GameSession gameSession = GameSession.create(
-                command.gameId(), command.matchType(), command.players(), command.eventPit(), null, null, false,
+                command.gameId(), command.matchType(), command.aiDifficulty(), command.players(), command.eventPit(), null, null, false,
                 null);
 
         saveGameSessionProjectionPort.save(gameSession);

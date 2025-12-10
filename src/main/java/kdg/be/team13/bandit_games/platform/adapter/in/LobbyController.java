@@ -9,7 +9,6 @@ import kdg.be.team13.bandit_games.platform.domain.Lobby;
 import kdg.be.team13.bandit_games.platform.domain.MatchType;
 import kdg.be.team13.bandit_games.platform.domain.PlayerId;
 import kdg.be.team13.bandit_games.platform.port.in.commands.*;
-import kdg.be.team13.bandit_games.platform.port.in.queries.GetLobbyQuery;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.CreateLobbyUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.GetGameUrlUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.StartGameUseCase;
@@ -33,7 +32,7 @@ public class LobbyController {
     private final AcceptLobbyInvitationUseCase acceptLobbyInvitationUseCase;
     private final RejectLobbyInvitationUseCase rejectLobbyInvitationUseCase;
     private final GetGameUrlUseCase getGameUrlUseCase;
-    private final GetLobbyUseCase getLobbyUseCase;
+    private final GetGameSessionUseCase getGameSessionUseCase;
 
     private static final Logger log = LoggerFactory.getLogger(LobbyController.class);
 
@@ -42,13 +41,13 @@ public class LobbyController {
                            AcceptLobbyInvitationUseCase acceptLobbyInvitationUseCase,
                            RejectLobbyInvitationUseCase rejectLobbyInvitationUseCase,
                            GetGameUrlUseCase getGameUrlUseCase,
-                           GetLobbyUseCase getLobbyUseCase) {
+                           GetGameSessionUseCase getGameSessionUseCase) {
         this.createLobbyUseCase = createLobbyUseCase;
         this.startGameUseCase = startGameUseCase;
         this.acceptLobbyInvitationUseCase = acceptLobbyInvitationUseCase;
         this.rejectLobbyInvitationUseCase = rejectLobbyInvitationUseCase;
         this.getGameUrlUseCase = getGameUrlUseCase;
-        this.getLobbyUseCase = getLobbyUseCase;
+        this.getGameSessionUseCase = getGameSessionUseCase;
     }
 
     @PostMapping
@@ -87,28 +86,6 @@ public class LobbyController {
                 lobby.status().name(), gameUrl
         ));
     }
-
-    @GetMapping("/{lobbyId}/gameInfo")
-    public ResponseEntity<StartGameResponse> getGameStartInfoFromLobby(
-            @PathVariable String lobbyId
-    ) {
-
-        final GetLobbyQuery query = new GetLobbyQuery(lobbyId);
-
-        final Lobby lobby = getLobbyUseCase.getBy(query);
-
-        final String gameUrl = getGameUrlUseCase.getGameUrl(lobby.gameId().uuid());
-
-        return ResponseEntity.ok().body(new StartGameResponse(
-                lobby.id().uuid(),
-                lobby.hostId().value(),
-                lobby.gameId().uuid(),
-                lobby.players().stream().map(PlayerId::value).toList(),
-                lobby.invitedPlayers().stream().map(PlayerId::value).toList(),
-                lobby.status().name(), gameUrl
-        ));
-    }
-
 
     @DeleteMapping("/{lobbyId}/lobbyInvitations")
     public ResponseEntity<Void> rejectLobbyInvitation(

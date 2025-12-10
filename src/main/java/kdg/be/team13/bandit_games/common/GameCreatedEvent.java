@@ -8,14 +8,16 @@ public record GameCreatedEvent(
         UUID eventId,
         UUID gameId,
         String matchType,
-        List<UUID> players,
+        String aiDifficulty,
+        List<String> players,
         LocalDateTime eventPit,
         EventCatalog eventCatalog
 )implements DomainEvent{
 
-    public GameCreatedEvent(String gameId, String matchType, List<String> players, LocalDateTime eventPit) {
+    public GameCreatedEvent(String gameId, String matchType, String aiDifficulty, List<String> players, LocalDateTime eventPit) {
         this(UUID.randomUUID(), UUID.fromString(gameId), matchType,
-                players.stream().map(UUID::fromString).toList(),
+                aiDifficulty,
+                players,
                 eventPit,
                 EventCatalog.GAME_CREATED);
     }
@@ -24,4 +26,5 @@ public record GameCreatedEvent(
     public LocalDateTime eventPit() {
         return eventPit;
     }
+
 }

@@ -1,6 +1,7 @@
 package kdg.be.team13.bandit_games.platform.port.in.commands;
 
 import kdg.be.team13.bandit_games.common.EventCatalog;
+import kdg.be.team13.bandit_games.platform.domain.AiDifficulty;
 import kdg.be.team13.bandit_games.platform.domain.MatchType;
 import org.springframework.util.Assert;
 import java.time.LocalDateTime;
@@ -9,7 +10,8 @@ import java.util.UUID;
 
 public record CreateGameSessionProjectionCommand(UUID eventId, UUID gameId,
                                                  MatchType matchType,
-                                                 List<UUID> players,
+                                                 AiDifficulty aiDifficulty,
+                                                 List<String> players,
                                                  LocalDateTime eventPit,
                                                  EventCatalog eventCatalog) {
 

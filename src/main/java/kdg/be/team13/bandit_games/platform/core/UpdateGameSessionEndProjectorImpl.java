@@ -13,6 +13,8 @@ import kdg.be.team13.bandit_games.platform.port.out.SaveGameSessionProjectionPor
 import kdg.be.team13.bandit_games.platform.port.out.SavePlayerPort;
 import org.springframework.stereotype.Service;
 
+import java.util.UUID;
+
 @Service
 @Transactional
 public class UpdateGameSessionEndProjectorImpl implements UpdateGameSessionEndProjector {
@@ -51,9 +53,9 @@ public class UpdateGameSessionEndProjectorImpl implements UpdateGameSessionEndPr
 
         session.getPlayers()
                 .forEach(playerId -> {
-                    Player player = loadPlayerPort.loadPlayer(playerId.value())
+                    Player player = loadPlayerPort.loadPlayer(UUID.fromString(playerId))
                             .orElseThrow(() -> new PlayerNotFoundException(
-                                    "Player with id: " + playerId.value() + " not found!"
+                                    "Player with id: " + playerId + " not found!"
                             ));
 
                     player.updateStats(session, command.winner(), command.isDraw());
