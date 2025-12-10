@@ -1,6 +1,7 @@
 package kdg.be.team13.bandit_games.platform.adapter.out.entities;
 
 import jakarta.persistence.*;
+import kdg.be.team13.bandit_games.platform.domain.AiDifficulty;
 import kdg.be.team13.bandit_games.platform.domain.MatchType;
 
 import java.time.LocalDateTime;
@@ -20,14 +21,18 @@ public class GameSessionJpaEntity {
     @Column(name = "match_type", nullable = false)
     private MatchType matchType;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "ai_difficulty")
+    private AiDifficulty aiDifficulty;
+
     @ElementCollection
     @CollectionTable(
             name = "game_session_players",
             schema = "kdg_platform",
             joinColumns = @JoinColumn(name = "session_id")
     )
-    @Column(name = "player_id", nullable = false)
-    private List<UUID> players = new ArrayList<>();
+    @Column(name = "player_id")
+    private List<String> players = new ArrayList<>();
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
@@ -35,7 +40,7 @@ public class GameSessionJpaEntity {
     @Column(name = "ended_at")
     private LocalDateTime endedAt;
 
-    private UUID winner;
+    private String winner;
 
     @Column(name = "is_draw")
     private Boolean isDraw;
@@ -43,8 +48,8 @@ public class GameSessionJpaEntity {
     @Column(name = "total_moves")
     private Integer totalMoves;
 
-    public GameSessionJpaEntity(UUID sessionId, MatchType matchType, List<UUID> players, LocalDateTime createdAt,
-                                LocalDateTime endedAt, UUID winner, Boolean isDraw, Integer totalMoves) {
+    public GameSessionJpaEntity(UUID sessionId, MatchType matchType, AiDifficulty aiDifficulty, List<String> players, LocalDateTime createdAt,
+                                LocalDateTime endedAt, String winner, Boolean isDraw, Integer totalMoves) {
         setSessionId(sessionId);
         setMatchType(matchType);
         setPlayers(players);
@@ -53,6 +58,7 @@ public class GameSessionJpaEntity {
         setWinner(winner);
         setDraw(isDraw);
         setTotalMoves(totalMoves);
+        setAiDifficulty(aiDifficulty);
     }
 
     public GameSessionJpaEntity() {
@@ -67,11 +73,11 @@ public class GameSessionJpaEntity {
         this.sessionId = sessionId;
     }
 
-    public List<UUID> getPlayers() {
+    public List<String> getPlayers() {
         return players;
     }
 
-    public void setPlayers(List<UUID> players) {
+    public void setPlayers(List<String> players) {
         this.players = new ArrayList<>(players);
     }
 
@@ -91,11 +97,11 @@ public class GameSessionJpaEntity {
         this.endedAt = endedAt;
     }
 
-    public UUID getWinner() {
+    public String  getWinner() {
         return winner;
     }
 
-    public void setWinner(UUID winner) {
+    public void setWinner(String  winner) {
         this.winner = winner;
     }
 
@@ -121,6 +127,14 @@ public class GameSessionJpaEntity {
 
     public void setMatchType(MatchType matchType) {
         this.matchType = matchType;
+    }
+
+    public AiDifficulty getAiDifficulty() {
+        return aiDifficulty;
+    }
+
+    public void setAiDifficulty(AiDifficulty aiDifficulty) {
+        this.aiDifficulty = aiDifficulty;
     }
 }
 

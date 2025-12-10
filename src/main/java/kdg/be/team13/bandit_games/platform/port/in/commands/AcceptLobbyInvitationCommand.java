@@ -8,7 +8,7 @@ public record AcceptLobbyInvitationCommand(UUID lobbyId, UUID playerId) {
     public AcceptLobbyInvitationCommand(final String lobbyId, final String playerId) {
         this(UUID.fromString(lobbyId), UUID.fromString(playerId));
 
-        Assert.notNull(lobbyId, "lobbyId must not be null");
+        Assert.notNull(lobbyId, "gameSessionId must not be null");
         Assert.notNull(playerId, "playerId must not be null");
     }
 }

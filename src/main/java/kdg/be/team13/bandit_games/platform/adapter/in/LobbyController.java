@@ -11,7 +11,6 @@ import kdg.be.team13.bandit_games.platform.domain.PlayerId;
 import kdg.be.team13.bandit_games.platform.port.in.commands.*;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.CreateLobbyUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.GetGameUrlUseCase;
-import kdg.be.team13.bandit_games.platform.port.in.useCases.InvitePlayerToLobbyUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.StartGameUseCase;
 import kdg.be.team13.bandit_games.platform.port.in.useCases.*;
 import org.slf4j.Logger;
@@ -21,7 +20,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.UUID;
 
 
@@ -34,20 +32,22 @@ public class LobbyController {
     private final AcceptLobbyInvitationUseCase acceptLobbyInvitationUseCase;
     private final RejectLobbyInvitationUseCase rejectLobbyInvitationUseCase;
     private final GetGameUrlUseCase getGameUrlUseCase;
+    private final GetGameSessionUseCase getGameSessionUseCase;
 
     private static final Logger log = LoggerFactory.getLogger(LobbyController.class);
 
     public LobbyController(CreateLobbyUseCase createLobbyUseCase,
                            StartGameUseCase startGameUseCase,
-                           InvitePlayerToLobbyUseCase invitePlayerToLobbyUseCase,
                            AcceptLobbyInvitationUseCase acceptLobbyInvitationUseCase,
                            RejectLobbyInvitationUseCase rejectLobbyInvitationUseCase,
-                           GetGameUrlUseCase getGameUrlUseCase) {
+                           GetGameUrlUseCase getGameUrlUseCase,
+                           GetGameSessionUseCase getGameSessionUseCase) {
         this.createLobbyUseCase = createLobbyUseCase;
         this.startGameUseCase = startGameUseCase;
         this.acceptLobbyInvitationUseCase = acceptLobbyInvitationUseCase;
         this.rejectLobbyInvitationUseCase = rejectLobbyInvitationUseCase;
         this.getGameUrlUseCase = getGameUrlUseCase;
+        this.getGameSessionUseCase = getGameSessionUseCase;
     }
 
     @PostMapping
@@ -86,7 +86,6 @@ public class LobbyController {
                 lobby.status().name(), gameUrl
         ));
     }
-
 
     @DeleteMapping("/{lobbyId}/lobbyInvitations")
     public ResponseEntity<Void> rejectLobbyInvitation(

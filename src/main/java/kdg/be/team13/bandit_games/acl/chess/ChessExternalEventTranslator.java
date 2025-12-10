@@ -79,7 +79,7 @@ public class ChessExternalEventTranslator {
         String fullUrl = body.frontendUrl(); // e.g. http://localhost:3333/game/...
 
         URI uri = URI.create(fullUrl);
-        String hostAndPort = uri.getHost() + ":" + uri.getPort();
+        String hostAndPort = "http://" + uri.getHost() + ":" + uri.getPort();
         GameRegisteredEvent internal = new GameRegisteredEvent(
                 body.registrationId(),
                 "Chess",
@@ -99,6 +99,7 @@ public class ChessExternalEventTranslator {
         GameCreatedEvent internal = new GameCreatedEvent(
                 body.gameId(),
                 "HUMAN_VS_HUMAN",
+                null,
                 List.of(body.whitePlayerId(), body.blackPlayerId()),
                 body.timestamp()
         );

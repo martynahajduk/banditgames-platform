@@ -41,7 +41,7 @@ public class Player {
         this.stats.addAll(stats);
     }
 
-    public void updateStats(GameSession session, UUID winnerId, boolean isDraw) {
+    public void updateStats(GameSession session, String winnerId, boolean isDraw) {
         PlayerStats stats = statsFor(session.getMatchType());
 
         if (isDraw) {
@@ -49,7 +49,7 @@ public class Player {
             return;
         }
 
-        if (this.id.value().equals(winnerId)) {
+        if (this.id.value().toString().equals(winnerId)) {
             stats.recordWin();
         } else {
             stats.recordLoss();

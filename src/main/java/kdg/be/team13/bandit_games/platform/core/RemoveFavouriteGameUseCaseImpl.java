@@ -1,5 +1,6 @@
 package kdg.be.team13.bandit_games.platform.core;
 
+import jakarta.transaction.Transactional;
 import kdg.be.team13.bandit_games.platform.domain.GameId;
 import kdg.be.team13.bandit_games.platform.domain.Player;
 import kdg.be.team13.bandit_games.platform.port.in.commands.RemoveFavouriteGameCommand;
@@ -12,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
+@Transactional
 public class RemoveFavouriteGameUseCaseImpl implements RemoveFavouriteGameUseCase {
     private static final Logger log = LoggerFactory.getLogger(RemoveFavouriteGameUseCaseImpl.class);
 

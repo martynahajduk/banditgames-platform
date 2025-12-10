@@ -11,13 +11,15 @@ public class GameSession {
 
     private final MatchType matchType;
 
-    private List<PlayerId> players;
+    private final AiDifficulty aiDifficulty;
+
+    private List<String> players;
 
     private LocalDateTime createdAt;
 
     private LocalDateTime endedAt;
 
-    private PlayerId winner;
+    private String winner;
 
     private boolean isDraw;
 
@@ -25,15 +27,17 @@ public class GameSession {
 
     public GameSession(GameSessionId id,
                        MatchType matchType,
-                       List<PlayerId> players,
+                       AiDifficulty aiDifficulty,
+                       List<String> players,
                        LocalDateTime createdAt,
                        LocalDateTime endedAt,
-                       PlayerId winner,
+                       String  winner,
                        boolean isDraw,
                        Integer totalMoves) {
 
         this.id = id;
         this.matchType = matchType;
+        this.aiDifficulty = aiDifficulty;
         this.players = new ArrayList<>(players);
         this.createdAt = createdAt;
         this.endedAt = endedAt;
@@ -42,20 +46,19 @@ public class GameSession {
         this.totalMoves = totalMoves;
     }
 
-    public static GameSession create(UUID id, MatchType matchType, List<UUID> players, LocalDateTime createdAt,
-                                     LocalDateTime endedAt, UUID winner, boolean isDraw, Integer totalMoves) {
-        PlayerId winnerId = winner != null ? PlayerId.of(winner) : null;
+    public static GameSession create(UUID id, MatchType matchType, AiDifficulty aiDifficulty, List<String> players, LocalDateTime createdAt,
+                                     LocalDateTime endedAt, String winner, boolean isDraw, Integer totalMoves) {
 
-        return new GameSession(GameSessionId.of(id), matchType,
-                players.stream().map(PlayerId::of).toList(),
-                createdAt, endedAt, winnerId, isDraw, totalMoves);
+        return new GameSession(GameSessionId.of(id), matchType,aiDifficulty,
+                players,
+                createdAt, endedAt, winner, isDraw, totalMoves);
     }
 
     public GameSessionId id() {
         return id;
     }
 
-    public List<PlayerId> getPlayers() {
+    public List<String> getPlayers() {
         return players;
     }
 
@@ -63,7 +66,7 @@ public class GameSession {
         return createdAt;
     }
 
-    public PlayerId getWinner() {
+    public String getWinner() {
         return winner;
     }
 
@@ -83,19 +86,23 @@ public class GameSession {
         return matchType;
     }
 
-    public void updatePlayers(List<UUID> players){
-        this.players = new ArrayList<>(players.stream().map(PlayerId::of).toList());
+    public AiDifficulty getAiDifficulty() {
+        return aiDifficulty;
+    }
+
+    public void updatePlayers(List<String> players){
+        this.players = new ArrayList<>(players);
     }
 
     private void applyDraw(boolean isDraw){
         this.isDraw = isDraw;
     }
 
-    private void assignWinner(UUID winner){
-        this.winner = PlayerId.of(winner);
+    private void assignWinner(String winner){
+        this.winner = winner;
     }
 
-    public void end(UUID winner, boolean isDraw, LocalDateTime endedAt, Integer totalMoves){
+    public void end(String winner, boolean isDraw, LocalDateTime endedAt, Integer totalMoves){
         applyDraw(isDraw);
         assignWinner(winner);
         this.endedAt = endedAt;

@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public record UpdateGameSessionPlayersProjectionCommand(
         UUID eventId, UUID gameSessionId,
-        List<UUID> players, LocalDateTime eventPit,
+        List<String> players, LocalDateTime eventPit,
         EventCatalog eventCatalog) {
 
     public UpdateGameSessionPlayersProjectionCommand {
