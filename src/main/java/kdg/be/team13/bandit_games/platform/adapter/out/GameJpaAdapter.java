@@ -49,6 +49,12 @@ public class GameJpaAdapter implements SaveGamePort,
     }
 
     @Override
+    public Optional<Game> loadGameByAchievementNameAndDescription(String achievementName, String achievementDescription) {
+        return repository.findGameByAchievementNameAndDescription(achievementName, achievementDescription)
+                .map(mapper::toDomain);
+    }
+
+    @Override
     public Optional<Game> loadByIdAnyStatus(GameId gameId) {
         return LoadGamePort.super.loadByIdAnyStatus(gameId);
     }

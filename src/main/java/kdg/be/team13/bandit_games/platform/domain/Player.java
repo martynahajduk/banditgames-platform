@@ -1,8 +1,7 @@
 package kdg.be.team13.bandit_games.platform.domain;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.time.LocalDateTime;
+import java.util.*;
 
 public class Player {
     private final PlayerId id;
@@ -10,7 +9,7 @@ public class Player {
     private String surname;
     private String username;
     private List<GameId> favouriteGames = new ArrayList<>();
-    private List<AchievementId> achievements = new ArrayList<>();
+    private Map<AchievementId, LocalDateTime> achievements = new HashMap<>();
     private List<PlayerId> friends = new ArrayList<>();
     private List<PlayerId> pendingInvitations = new ArrayList<>();
     private List<UUID> lobbyInvitations = new ArrayList<>();
@@ -26,7 +25,7 @@ public class Player {
     }
 
     public Player(PlayerId id, String name, String surname, String username, List<GameId> favouriteGames,
-                  List<AchievementId> achievements,
+                  Map<AchievementId, LocalDateTime> achievements,
                   List<PlayerId> friends, List<PlayerId> pendingInvitations,
                   List<UUID> lobbyInvitations, List<PlayerStats> stats) {
         this.id = id;
@@ -34,7 +33,7 @@ public class Player {
         this.surname = surname;
         this.username = username;
         this.favouriteGames = favouriteGames;
-        this.achievements = achievements;
+        this.achievements = new HashMap<>(achievements);
         this.friends = friends;
         this.pendingInvitations = pendingInvitations;
         this.lobbyInvitations = lobbyInvitations;
@@ -171,9 +170,9 @@ public boolean isFriendsWith(String friendId) {
         lobbyInvitations.remove(lobbyId);
     }
 
-    public void acquireAchievement(AchievementId achievementId) {
-        if (!achievements.contains(achievementId)){
-            achievements.add(achievementId);
+    public void acquireAchievement(AchievementId achievementId, LocalDateTime earnedAt) {
+        if (!achievements.containsKey(achievementId)){
+            achievements.put(achievementId, earnedAt);
         }else{
             throw new IllegalArgumentException("Achievement already acquired");
         }
@@ -215,8 +214,8 @@ public boolean isFriendsWith(String friendId) {
         return new ArrayList<>(favouriteGames);
     }
 
-    public List<AchievementId> getAchievements() {
-        return new ArrayList<>(achievements);
+    public Map<AchievementId, LocalDateTime> getAchievements() {
+        return new HashMap<>(achievements);
     }
 
     // new getter for stats

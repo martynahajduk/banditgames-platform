@@ -104,4 +104,11 @@ public class RabbitMQTopology {
                 .to(gameExchange)
                 .with("tictactoe.game.ended");
     }
+
+    @Bean
+    Binding bindTicTacToeAchievementAcquired(Queue ticTacToeQueue, TopicExchange gameExchange) {
+        return BindingBuilder.bind(ticTacToeQueue)
+                .to(gameExchange)
+                .with("tictactoe.achievement.acquired");
+    }
 }

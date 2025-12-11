@@ -11,6 +11,8 @@ public interface LoadGamePort {
 
     Optional<Game> loadEndedGameById(GameId gameId);
 
+    Optional<Game> loadGameByAchievementNameAndDescription(String achievementName, String achievementDescription);
+
     default Optional<Game> loadByIdAnyStatus(GameId gameId) {
         return loadById(gameId)
                 .or(() -> loadEndedGameById(gameId));

@@ -6,5 +6,5 @@ public record TicTacToeExternalAchievementAcquiredMessage(String gameSessionId,
                                                           String playerId,
                                                           String name,
                                                           String description,
-                                                          OffsetDateTime timestamp) {
+                                                          OffsetDateTime timestamp) implements TicTacToeExternalMessage{
 }
