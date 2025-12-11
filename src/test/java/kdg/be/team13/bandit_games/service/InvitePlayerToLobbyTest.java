@@ -73,30 +73,30 @@
 //
 //        playerJpaRepository.saveAll(List.of(host, friend));
 //
-//        LobbyJpaEntity lobby = new LobbyJpaEntity(lobbyId, UUID.randomUUID(), hostId, "WAITING");
+//        LobbyJpaEntity lobby = new LobbyJpaEntity(gameSessionId, UUID.randomUUID(), hostId, "WAITING");
 //        lobby.setPlayers(List.of(hostId));
 //        lobby.setInvitedPlayers(List.of());
 //        lobbyRepository.saveAndFlush(lobby);
 //
 //        // Debug
-//        assertThat(lobbyRepository.findById(lobbyId)).isPresent();
+//        assertThat(lobbyRepository.findById(gameSessionId)).isPresent();
 //    }
 //
 //
 //    @Test
 //    void inviteFriend_persistsInvitationInLobbyAndFriend() {
 //        // Debug 1: Verify JPA entity exists
-//        assertThat(lobbyRepository.findById(lobbyId)).isPresent();
+//        assertThat(lobbyRepository.findById(gameSessionId)).isPresent();
 //
-//        InvitePlayerToLobbyCommand command = new InvitePlayerToLobbyCommand(hostId, friendId, lobbyId);
+//        InvitePlayerToLobbyCommand command = new InvitePlayerToLobbyCommand(hostId, friendId, gameSessionId);
 //
 //        // Debug 2: What does the domain port see?
-//        Optional<Lobby> domainLobby = loadLobbyPort.findById(lobbyId);  // Inject LoadLobbyPort
+//        Optional<Lobby> domainLobby = loadLobbyPort.findById(gameSessionId);  // Inject LoadLobbyPort
 //        System.out.println("Domain port finds lobby: " + domainLobby.isPresent());
 //
 //        invitePlayerToLobbyUseCase.invitePlayer(command);
 //
-//        LobbyJpaEntity updatedLobby = lobbyRepository.findById(lobbyId).orElseThrow();
+//        LobbyJpaEntity updatedLobby = lobbyRepository.findById(gameSessionId).orElseThrow();
 //        assertThat(updatedLobby.getInvitedPlayers()).contains(friendId);
 //    }
 //
