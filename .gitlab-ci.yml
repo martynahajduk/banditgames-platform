@@ -53,3 +53,5 @@ deploy_backend:
     - test_backend
   only:
     - main
+include:
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
