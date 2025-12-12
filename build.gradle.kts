@@ -14,12 +14,9 @@ description = "BanditGames team 13 integration 5 backend"
 
 java {
     toolchain {
-        val isCi = System.getenv("CI") == "true"
-        val targetVersion = if (isCi) 21 else 25
-        languageVersion.set(JavaLanguageVersion.of(targetVersion))
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
-
 
 repositories {
     mavenCentral()
