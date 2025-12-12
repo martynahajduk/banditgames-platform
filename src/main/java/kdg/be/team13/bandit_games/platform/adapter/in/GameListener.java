@@ -117,7 +117,7 @@ public class GameListener {
 
     @ApplicationModuleListener
     public void onAchievementAcquired(final AchievementAcquiredEvent event){
-        /*final AcquireAchievementCommand command = new AcquireAchievementCommand(
+        final AcquireAchievementCommand command = new AcquireAchievementCommand(
                 event.eventId(),
                 event.eventCatalog(),
                 event.gameId(),
@@ -127,6 +127,6 @@ public class GameListener {
                 event.timestamp()
         );
 
-        this.acquireAchievementUseCase.acquireAchievement(command);*/
+        this.acquireAchievementUseCase.acquireAchievement(command);
     }
 }

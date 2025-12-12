@@ -1,8 +1,6 @@
 package kdg.be.team13.bandit_games.acl.tictactoe;
 
 import jakarta.transaction.Transactional;
-import kdg.be.team13.bandit_games.acl.chess.ChessExternalEventTranslator;
-import kdg.be.team13.bandit_games.acl.chess.ChessExternalGameListener;
 import kdg.be.team13.bandit_games.config.RabbitMQTopology;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

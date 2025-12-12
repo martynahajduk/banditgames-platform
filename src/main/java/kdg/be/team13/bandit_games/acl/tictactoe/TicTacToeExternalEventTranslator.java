@@ -6,6 +6,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import kdg.be.team13.bandit_games.acl.common.InternalEventPublisher;
 import kdg.be.team13.bandit_games.acl.tictactoe.messages.*;
 import kdg.be.team13.bandit_games.common.GameCreatedEvent;
+import kdg.be.team13.bandit_games.common.AchievementAcquiredEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -29,6 +30,7 @@ public class TicTacToeExternalEventTranslator {
         try {
             TicTacToeExternalMessage message = switch (routingKey) {
                 case "tictactoe.game.created" -> mapper.readValue(rawJson, TicTacToeExternalGameCreatedMessage.class);
+                case "tictactoe.achievement.acquired" -> mapper.readValue(rawJson, TicTacToeExternalAchievementAcquiredMessage.class);
                 default -> throw new IllegalArgumentException("Unknown routing key: " + routingKey);
             };
 
@@ -42,6 +44,7 @@ public class TicTacToeExternalEventTranslator {
     private void routeToHandler(TicTacToeExternalMessage body, String routingKey) {
         switch (routingKey) {
             case "tictactoe.game.created" -> handleGameCreated((TicTacToeExternalGameCreatedMessage) body);
+            case "tictactoe.achievement.acquired" -> handleAchievementAcquired((TicTacToeExternalAchievementAcquiredMessage) body);
             default -> throw new IllegalArgumentException("Unhandled routing key: " + routingKey);
         }
     }
@@ -54,6 +57,20 @@ public class TicTacToeExternalEventTranslator {
                 body.matchType(),
                 body.aiDifficulty(),
                 body.players(),
+                body.timestamp().toLocalDateTime()
+        );
+
+        publisher.publishEvent(internal);
+    }
+
+    private void handleAchievementAcquired(final TicTacToeExternalAchievementAcquiredMessage body) {
+        log.info("Received TicTacToe AchievementAcquiredEvent: {}", body);
+
+        AchievementAcquiredEvent internal = new AchievementAcquiredEvent(
+                body.gameSessionId(),
+                body.playerId(),
+                body.name(),
+                body.description(),
                 body.timestamp().toLocalDateTime()
         );
 
