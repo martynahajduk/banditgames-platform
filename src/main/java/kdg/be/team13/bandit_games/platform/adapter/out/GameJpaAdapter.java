@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Component
 public class GameJpaAdapter implements SaveGamePort,
@@ -57,5 +58,12 @@ public class GameJpaAdapter implements SaveGamePort,
     @Override
     public Optional<Game> loadByIdAnyStatus(GameId gameId) {
         return LoadGamePort.super.loadByIdAnyStatus(gameId);
+    }
+
+    @Override
+    public List<Game> loadGamesWithAchievementsForPlayer(UUID playerId) {
+        return repository.findGamesWithAchievementsByPlayerId(playerId).stream()
+                .map(mapper::toDomain)
+                .toList();
     }
 }
