@@ -62,8 +62,10 @@ include:
 dependency_scanning:
   variables:
     DS_JAVA_VERSION: "21"
-    GRADLE_OPTS: "-Dorg.gradle.daemon=false"
     DS_GRADLE_BUILD_COMMAND: "dependencies"
+    DS_GRADLE_PATH: "./gradlew"
+  before_script:
+    - chmod +x gradlew
 container_scanning:
   stage: deploy
   needs:
