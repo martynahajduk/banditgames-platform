@@ -63,3 +63,10 @@ dependency_scanning:
   variables:
     DS_JAVA_VERSION: "21"
     GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+    DS_GRADLE_BUILD_COMMAND: ""
+container_scanning:
+  stage: deploy
+  needs:
+    - deploy_backend
+  variables:
+    CS_IMAGE: "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA"
