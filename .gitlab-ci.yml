@@ -63,7 +63,7 @@ dependency_scanning:
   variables:
     DS_JAVA_VERSION: "21"
     GRADLE_OPTS: "-Dorg.gradle.daemon=false"
-    DS_GRADLE_BUILD_COMMAND: ""
+    DS_GRADLE_BUILD_COMMAND: "dependencies"
 container_scanning:
   stage: deploy
   needs:
