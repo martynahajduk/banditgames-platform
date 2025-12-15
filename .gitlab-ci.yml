@@ -55,14 +55,9 @@ deploy_backend:
   artifacts:
     paths:
       - build/libs/*.jar
-  only:
-    - main
-
-include:
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-  - template: Jobs/Container-Scanning.gitlab-ci.yml
-  - template: Jobs/Secret-Detection.gitlab-ci.yml
-  - template: Jobs/SAST-IaC.gitlab-ci.yml
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - when: on_success
 
 container_scanning:
   stage: deploy
@@ -71,5 +66,13 @@ container_scanning:
   needs:
     - deploy_backend
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push"'
     - if: '$CI_COMMIT_BRANCH == "main"'
+      when: on_success
+
+
+include:
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Jobs/SAST-IaC.gitlab-ci.yml
+
