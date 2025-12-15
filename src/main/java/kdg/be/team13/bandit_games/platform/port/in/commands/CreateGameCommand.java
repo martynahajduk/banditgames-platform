@@ -20,6 +20,7 @@ public record CreateGameCommand(
                              String frontendUrl, String pictureUrl,
                              List<AchievementDTO> achievementDTOs) {
 
+
         UUID gameUUID = UUID.fromString(registrationId);
 
         final List<Achievement> achievements= achievementDTOs.stream()

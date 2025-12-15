@@ -99,6 +99,53 @@ public class PlayerMapper {
         return entity;
     }
 
+    public void mergeAchievementsIntoEntity(PlayerJpaEntity existingEntity, Player player, Map<Achievement, LocalDateTime> achievements) {
+        // Update basic fields from domain player
+        existingEntity.setName(player.getName());
+        existingEntity.setSurname(player.getSurname());
+        existingEntity.setUsername(player.getUsername());
+        existingEntity.setFriendIds(new ArrayList<>(player.getFriends().stream()
+                .map(PlayerId::value).toList()));
+        existingEntity.setFavouriteGameIds(player.getFavouriteGames().stream()
+                .map(GameId::uuid)
+                .collect(Collectors.toList()));
+        existingEntity.setPendingInvitationIds(new ArrayList<>(player.getPendingInvitations().stream()
+                .map(PlayerId::value).toList()));
+        existingEntity.setLobbyInvitationIds(player.getLobbyInvitations());
+
+        // Update stats
+        List<PlayerStatsJpaEntity> statsEntities = player.getStats() == null ? List.of() :
+                player.getStats().stream()
+                        .map(this::toJpaStats)
+                        .toList();
+        existingEntity.getStats().clear();
+        existingEntity.getStats().addAll(statsEntities);
+
+        // Get IDs of already earned achievements to avoid duplicates
+        java.util.Set<UUID> existingAchievementIds = existingEntity.getEarnedAchievements().stream()
+                .map(ea -> ea.getAchievement().getId())
+                .collect(Collectors.toSet());
+
+        // Create entities only for new achievements
+        List<EarnedAchievementJpaEntity> newEarnedAchievements = achievements.entrySet().stream()
+                .filter(entry -> !existingAchievementIds.contains(entry.getKey().id().uuid()))
+                .map(entry -> new EarnedAchievementJpaEntity(
+                        UUID.randomUUID(),
+                        existingEntity,
+                        new AchievementJpaEntity(
+                                entry.getKey().id().uuid(),
+                                entry.getKey().gameId().uuid(),
+                                entry.getKey().name(),
+                                entry.getKey().description()
+                        ),
+                        entry.getValue()
+                ))
+                .toList();
+
+        // Add only new achievements to the existing collection
+        existingEntity.getEarnedAchievements().addAll(newEarnedAchievements);
+    }
+
     private PlayerStats toDomainStats(PlayerStatsJpaEntity e) {
         return PlayerStats.create(
                 StatsId.of(e.getId()),
