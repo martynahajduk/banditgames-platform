@@ -5,6 +5,8 @@ import kdg.be.team13.bandit_games.platform.domain.Achievement;
 import kdg.be.team13.bandit_games.platform.domain.AchievementId;
 import kdg.be.team13.bandit_games.platform.domain.GameId;
 import org.springframework.util.Assert;
+
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,13 +21,12 @@ public record CreateGameCommand(
     public CreateGameCommand(String registrationId, String name, String description,
                              String frontendUrl, String pictureUrl,
                              List<AchievementDTO> achievementDTOs) {
-
+        this(UUID.fromString(registrationId), name, description, frontendUrl, pictureUrl, Collections.emptyList());
         UUID gameUUID = UUID.fromString(registrationId);
 
         final List<Achievement> achievements= achievementDTOs.stream()
                 .map(dto -> new Achievement(AchievementId.newId(), GameId.of(gameUUID),dto.code(), dto.description()))
                 .toList();
-        this(UUID.fromString(registrationId), name, description, frontendUrl, pictureUrl, achievements);
 
         Assert.notNull(registrationId, "Registration ID must not be null");
         Assert.hasText(name, "Name must not be empty");
