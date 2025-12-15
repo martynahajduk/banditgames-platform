@@ -2,6 +2,10 @@ stages:
   - build
   - test
 
+cache:
+  paths:
+    - .gradle/
+
 build_backend:
   stage: build
   image: eclipse-temurin:25-jdk-alpine
@@ -12,8 +16,13 @@ build_backend:
 test_backend:
   stage: test
   image: eclipse-temurin:25-jdk-alpine
+  services:
+    - docker:27-dind
+  script:
+    - ./gradlew test
   needs:
     - build_backend
+
 
 include:
   - template: Jobs/Dependency-Scanning.gitlab-ci.yml
