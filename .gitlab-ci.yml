@@ -13,7 +13,7 @@ cache:
 # Build: compile + create jar
 build_backend:
   stage: build
-  image: eclipse-temurin:25-jdk-alpine
+  image: eclipse-temurin:21-jdk-alpine
   script:
     - ./gradlew clean build -x test
   artifacts:
@@ -23,7 +23,7 @@ build_backend:
 # Test: unit + integration tests
 test_backend:
   stage: test
-  image: eclipse-temurin:25-jdk-alpine
+  image: eclipse-temurin:21-jdk-alpine
   services:
     - docker:27-dind
   variables:
