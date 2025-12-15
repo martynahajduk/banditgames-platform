@@ -220,6 +220,29 @@ services:
     networks:
       - backend
 
+  # =========================
+  # BANDIT-GAMES FRONTEND (PLATFORM)
+  # =========================
+  banditgames_frontend:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-frontend:latest
+    ports:
+      - "3000:80"
+    networks:
+      - backend
+
+  # =========================
+  # TICTACTOE FRONTEND
+  # =========================
+  ttt_frontend:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-frontend:latest  # Or specific ttt frontend repo
+    ports:
+      - "3001:80"
+    depends_on:
+      - ttt_game_engine
+      - ttt_ai
+    networks:
+      - backend
+
 networks:
   backend:
     name: back-network
@@ -236,3 +259,6 @@ volumes:
   rabbitmq_data:
   rabbitmq_logs:
   idp_mysql_data:
+  banditgames_frontend:
+  ttt_frontend:
+
