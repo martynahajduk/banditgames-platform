@@ -13,7 +13,7 @@ cache:
 # Build: compile + create jar
 build_backend:
   stage: build
-  image: eclipse-temurin:25-jdk-alpine
+  image: eclipse-temurin:21-jdk-alpine
   script:
     - ./gradlew clean build -x test
   artifacts:
@@ -23,7 +23,7 @@ build_backend:
 # Test: unit + integration tests
 test_backend:
   stage: test
-  image: eclipse-temurin:25-jdk-alpine
+  image: eclipse-temurin:21-jdk-alpine
   services:
     - docker:27-dind
   variables:
@@ -47,9 +47,32 @@ deploy_backend:
     - docker:27-dind
   script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-    - docker build -t "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA" .
+    - apk add --no-cache openjdk21-jdk bash git
+    - ./gradlew bootBuildImage --imageName="$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA"
     - docker push "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA"
   needs:
     - test_backend
-  only:
-    - main
+  artifacts:
+    paths:
+      - build/libs/*.jar
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: on_success
+
+container_scanning:
+  stage: deploy
+  variables:
+    CS_IMAGE: "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA"
+  needs:
+    - deploy_backend
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: on_success
+
+
+include:
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Jobs/SAST-IaC.gitlab-ci.yml
+
