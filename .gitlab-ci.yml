@@ -57,7 +57,7 @@ deploy_backend:
       - build/libs/*.jar
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
-    - when: on_success
+      when: on_success
 
 container_scanning:
   stage: deploy
