@@ -32,3 +32,4 @@ INSERT INTO kdg_platform.player_achievements (player_id, achievement_id)
 VALUES
     ('223e4567-e89b-12d3-a456-426614174001', 'b2222222-2222-2222-2222-222222222222')
     ON CONFLICT DO NOTHING;
+

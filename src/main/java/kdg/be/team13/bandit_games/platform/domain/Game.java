@@ -66,6 +66,7 @@ public class Game {
                 .orElseThrow(() -> new IllegalArgumentException("Achievement with id " + name + " not found"));
     }
 
+
     public GameId id() { return id; }
     public String name() { return name; }
     public String description() { return description; }

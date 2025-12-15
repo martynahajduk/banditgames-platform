@@ -8,6 +8,7 @@ public class Achievement {
 
     public Achievement(AchievementId id, GameId gameId, String name, String description) {
         this.id = id;
+        this.gameId = gameId;
         this.name = name;
         this.description = description;
     }

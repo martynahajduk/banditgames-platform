@@ -47,7 +47,7 @@ public class PlayerJpaEntity {
     @Column(name = "game_id")
     private List<UUID> favouriteGameIds = new ArrayList<>();
 
-    @OneToMany(mappedBy = "player", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    @OneToMany(mappedBy = "player", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<EarnedAchievementJpaEntity> earnedAchievements = new ArrayList<>();
 
     @ElementCollection
@@ -142,7 +142,8 @@ public class PlayerJpaEntity {
     }
 
     public void setEarnedAchievements(List<EarnedAchievementJpaEntity> earnedAchievements) {
-        this.earnedAchievements = new ArrayList<>(earnedAchievements);
+        this.earnedAchievements.clear();
+        this.earnedAchievements.addAll(earnedAchievements);
     }
 
     public List<PlayerStatsJpaEntity> getStats() {

@@ -1,20 +1,22 @@
 package kdg.be.team13.bandit_games.platform.adapter.out.mappers;
 
+import kdg.be.team13.bandit_games.platform.adapter.out.entities.AchievementJpaEntity;
 import kdg.be.team13.bandit_games.platform.adapter.out.entities.EarnedAchievementJpaEntity;
 import kdg.be.team13.bandit_games.platform.adapter.out.entities.PlayerJpaEntity;
 import kdg.be.team13.bandit_games.platform.adapter.out.entities.PlayerStatsJpaEntity;
 import kdg.be.team13.bandit_games.platform.domain.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Component
 public class PlayerMapper {
 
-    private static final Logger log = LoggerFactory.getLogger(PlayerMapper.class);
 
     public Player toDomain(PlayerJpaEntity entity) {
         if (entity == null) return null;
@@ -24,14 +26,19 @@ public class PlayerMapper {
                         .map(this::toDomainStats)
                         .collect(Collectors.toList());
 
+        Map<AchievementId, LocalDateTime> achievements = entity.getEarnedAchievements().stream()
+                .collect(Collectors.toMap(
+                        earned -> AchievementId.of(earned.getAchievement().getId()),
+                        EarnedAchievementJpaEntity::getEarnedAt
+                ));
+
         return new Player(
                 PlayerId.of(entity.getId()),
                 entity.getName(),
                 entity.getSurname(),
                 entity.getUsername(),
                 entity.getFavouriteGameIds().stream().map(GameId::new).collect(Collectors.toList()),
-                entity.getEarnedAchievements().stream().
-                        map(achievement -> AchievementId.of(achievement.getAchievement().getId())).collect(Collectors.toList()),
+                achievements,
                 entity.getFriendIds().stream().map(PlayerId::of).collect(Collectors.toList()),
                 entity.getPendingInvitationIds().stream().map(PlayerId::of).collect(Collectors.toList()),
                 new ArrayList<>(entity.getLobbyInvitationIds()),
@@ -72,10 +79,71 @@ public class PlayerMapper {
         return entity;
     }
 
-    public PlayerJpaEntity toEntity(Player player, List<EarnedAchievementJpaEntity> earnedAchievements) {
+    public PlayerJpaEntity toEntity(Player player, Map<Achievement, LocalDateTime> achievements) {
         PlayerJpaEntity entity = toEntity(player);
+
+        List<EarnedAchievementJpaEntity> earnedAchievements = achievements.entrySet().stream()
+                .map(entry -> new EarnedAchievementJpaEntity(
+                        UUID.randomUUID(),
+                        entity,
+                        new AchievementJpaEntity(
+                                entry.getKey().id().uuid(),
+                                entry.getKey().gameId().uuid(),
+                                entry.getKey().name(),
+                                entry.getKey().description()
+                        ),
+                        entry.getValue()
+                ))
+                .collect(Collectors.toList());
         entity.setEarnedAchievements(earnedAchievements);
         return entity;
+    }
+
+    public void mergeAchievementsIntoEntity(PlayerJpaEntity existingEntity, Player player, Map<Achievement, LocalDateTime> achievements) {
+        // Update basic fields from domain player
+        existingEntity.setName(player.getName());
+        existingEntity.setSurname(player.getSurname());
+        existingEntity.setUsername(player.getUsername());
+        existingEntity.setFriendIds(new ArrayList<>(player.getFriends().stream()
+                .map(PlayerId::value).toList()));
+        existingEntity.setFavouriteGameIds(player.getFavouriteGames().stream()
+                .map(GameId::uuid)
+                .collect(Collectors.toList()));
+        existingEntity.setPendingInvitationIds(new ArrayList<>(player.getPendingInvitations().stream()
+                .map(PlayerId::value).toList()));
+        existingEntity.setLobbyInvitationIds(player.getLobbyInvitations());
+
+        // Update stats
+        List<PlayerStatsJpaEntity> statsEntities = player.getStats() == null ? List.of() :
+                player.getStats().stream()
+                        .map(this::toJpaStats)
+                        .toList();
+        existingEntity.getStats().clear();
+        existingEntity.getStats().addAll(statsEntities);
+
+        // Get IDs of already earned achievements to avoid duplicates
+        java.util.Set<UUID> existingAchievementIds = existingEntity.getEarnedAchievements().stream()
+                .map(ea -> ea.getAchievement().getId())
+                .collect(Collectors.toSet());
+
+        // Create entities only for new achievements
+        List<EarnedAchievementJpaEntity> newEarnedAchievements = achievements.entrySet().stream()
+                .filter(entry -> !existingAchievementIds.contains(entry.getKey().id().uuid()))
+                .map(entry -> new EarnedAchievementJpaEntity(
+                        UUID.randomUUID(),
+                        existingEntity,
+                        new AchievementJpaEntity(
+                                entry.getKey().id().uuid(),
+                                entry.getKey().gameId().uuid(),
+                                entry.getKey().name(),
+                                entry.getKey().description()
+                        ),
+                        entry.getValue()
+                ))
+                .toList();
+
+        // Add only new achievements to the existing collection
+        existingEntity.getEarnedAchievements().addAll(newEarnedAchievements);
     }
 
     private PlayerStats toDomainStats(PlayerStatsJpaEntity e) {
