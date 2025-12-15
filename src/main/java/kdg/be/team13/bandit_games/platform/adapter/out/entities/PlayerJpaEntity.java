@@ -142,7 +142,8 @@ public class PlayerJpaEntity {
     }
 
     public void setEarnedAchievements(List<EarnedAchievementJpaEntity> earnedAchievements) {
-        this.earnedAchievements = new ArrayList<>(earnedAchievements);
+        this.earnedAchievements.clear();
+        this.earnedAchievements.addAll(earnedAchievements);
     }
 
     public List<PlayerStatsJpaEntity> getStats() {

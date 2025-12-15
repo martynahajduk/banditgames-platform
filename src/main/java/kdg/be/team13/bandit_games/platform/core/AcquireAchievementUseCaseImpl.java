@@ -50,8 +50,11 @@ public class AcquireAchievementUseCaseImpl implements AcquireAchievementUseCase 
                 .collect(java.util.stream.Collectors.toMap(a -> a.id().uuid(), a -> a));
 
         Map<Achievement, LocalDateTime> achievements = player.getAchievements().entrySet().stream()
-                .map(entry -> Map.entry(achievementLookup.get(entry.getKey().uuid()), entry.getValue()))
-                .filter(entry -> entry.getKey() != null)
+                .map(entry -> {
+                    Achievement ach = achievementLookup.get(entry.getKey().uuid());
+                    return ach != null ? Map.entry(ach, entry.getValue()) : null;
+                })
+                .filter(java.util.Objects::nonNull)
                 .collect(java.util.stream.Collectors.toMap(
                         Map.Entry::getKey,
                         Map.Entry::getValue
