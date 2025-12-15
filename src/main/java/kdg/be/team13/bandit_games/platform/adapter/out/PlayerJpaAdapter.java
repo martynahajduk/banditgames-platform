@@ -56,7 +56,7 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
                 .orElseGet(() -> mapper.toEntity(player));
 
         mapper.mergeAchievementsIntoEntity(existingEntity, player, achievements);
-
+        
         repository.save(existingEntity);
     }
 }

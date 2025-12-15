@@ -144,13 +144,14 @@ public class PlayerJpaEntity {
     public void setEarnedAchievements(List<EarnedAchievementJpaEntity> earnedAchievements) {
         this.earnedAchievements.clear();
         this.earnedAchievements.addAll(earnedAchievements);
+
     }
 
-    public List<PlayerStatsJpaEntity> getStats() {
+    public List<PlayerStatsJpaEntity> getStats () {
         return stats;
     }
 
-    public void setStats(List<PlayerStatsJpaEntity> stats) {
+    public void setStats (List < PlayerStatsJpaEntity > stats) {
         this.stats = new ArrayList<>(stats);
     }
 }
