@@ -52,6 +52,8 @@ public class UpdateGameSessionEndProjectorImpl implements UpdateGameSessionEndPr
         );
 
         session.getPlayers()
+                .stream()
+                .filter(playerId -> !"AI".equals(playerId))
                 .forEach(playerId -> {
                     Player player = loadPlayerPort.loadPlayer(UUID.fromString(playerId))
                             .orElseThrow(() -> new PlayerNotFoundException(
@@ -59,7 +61,6 @@ public class UpdateGameSessionEndProjectorImpl implements UpdateGameSessionEndPr
                             ));
 
                     player.updateStats(session, command.winner(), command.isDraw());
-
                     savePlayerPort.save(player);
                 });
 

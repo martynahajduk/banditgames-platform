@@ -29,12 +29,7 @@ public class RegisterUserUseCaseImpl implements RegisterUserUseCase {
             return;
         }
 
-        // Only create new player if they don't exist
-        Player player = Player.create(
-                command.username(),
-                command.surname(),
-                command.name()
-        );
+        Player player = new Player(PlayerId.of(command.id()), command.username(), command.surname(), command.name());
 
         savePlayerPort.save(player);
     }

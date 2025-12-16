@@ -91,7 +91,7 @@ public class TicTacToeExternalEventTranslator {
                 body.gameId(),
                 winnerPlayerId,
                 isDraw,
-                null,
+                0,
                 body.ended_At().toLocalDateTime()
         );
 
