@@ -92,13 +92,6 @@ public class RabbitMQTopology {
     }
 
     @Bean
-    Binding bindTicTacToeMoveMade(Queue ticTacToeQueue, TopicExchange gameExchange) {
-        return BindingBuilder.bind(ticTacToeQueue)
-                .to(gameExchange)
-                .with("tictactoe.move.made");
-    }
-
-    @Bean
     Binding bindTicTacToeGameEnded(Queue ticTacToeQueue, TopicExchange gameExchange) {
         return BindingBuilder.bind(ticTacToeQueue)
                 .to(gameExchange)

@@ -16,7 +16,6 @@ client_id={{client_id}}&client_secret={{client_secret}}&username={{username}}&pa
 ### Create a new game
 POST http://localhost:8081/api/games
 Content-Type: application/json
-Authorization: Bearer {{accessToken}}
 
 {
   "registrationId": "3f9e7c08-4e0e-4c8e-8d01-9b69c1e2c4c1",
@@ -26,40 +25,20 @@ Authorization: Bearer {{accessToken}}
   "pictureUrl": "https://images.pexels.com/photos/3400795/pexels-photo-3400795.jpeg",
   "achievements": [
     {
-      "code": "FIRST_MOVE",
-      "description": "Make the first move of the game"
-    },
-    {
       "code": "CENTER_CONTROL",
       "description": "Place your symbol in the center square"
-    },
-    {
-      "code": "THREE_IN_A_ROW",
-      "description": "Win by placing three marks in a row"
     },
     {
       "code": "QUICK_WIN",
       "description": "Win a game in under 5 moves"
     },
     {
-      "code": "UNBEATABLE",
-      "description": "Win three games in a row"
-    },
-    {
-      "code": "FORK_MASTER",
-      "description": "Create a fork (two simultaneous winning threats)"
-    },
-    {
-      "code": "BLOCKER",
-      "description": "Block your opponent from winning"
-    },
-    {
-      "code": "DRAW_GAME",
-      "description": "Finish a game in a draw"
+      "code": "LAST_SECOND_WIN",
+      "description": "Win on the final board cell"
     }
   ],
   "messageType": "GAME_REGISTERED",
-  "timestamp": "2025-02-14T10:32:45.123"
+  "timestamp": "2025-12-16T12:00:45.123"
 }
 
 
