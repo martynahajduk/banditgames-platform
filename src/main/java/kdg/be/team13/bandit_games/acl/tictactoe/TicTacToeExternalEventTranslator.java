@@ -7,6 +7,7 @@ import kdg.be.team13.bandit_games.acl.common.InternalEventPublisher;
 import kdg.be.team13.bandit_games.acl.tictactoe.messages.*;
 import kdg.be.team13.bandit_games.common.GameCreatedEvent;
 import kdg.be.team13.bandit_games.common.AchievementAcquiredEvent;
+import kdg.be.team13.bandit_games.common.GameEndedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -31,6 +32,7 @@ public class TicTacToeExternalEventTranslator {
             TicTacToeExternalMessage message = switch (routingKey) {
                 case "tictactoe.game.created" -> mapper.readValue(rawJson, TicTacToeExternalGameCreatedMessage.class);
                 case "tictactoe.achievement.acquired" -> mapper.readValue(rawJson, TicTacToeExternalAchievementAcquiredMessage.class);
+                case "tictactoe.game.ended" -> mapper.readValue(rawJson, TicTacToeExternalGameEndedMessage.class);
                 default -> throw new IllegalArgumentException("Unknown routing key: " + routingKey);
             };
 
@@ -45,6 +47,7 @@ public class TicTacToeExternalEventTranslator {
         switch (routingKey) {
             case "tictactoe.game.created" -> handleGameCreated((TicTacToeExternalGameCreatedMessage) body);
             case "tictactoe.achievement.acquired" -> handleAchievementAcquired((TicTacToeExternalAchievementAcquiredMessage) body);
+            case "tictactoe.game.ended" -> handleGameEnded((TicTacToeExternalGameEndedMessage) body);
             default -> throw new IllegalArgumentException("Unhandled routing key: " + routingKey);
         }
     }
@@ -72,6 +75,24 @@ public class TicTacToeExternalEventTranslator {
                 body.name(),
                 body.description(),
                 body.timestamp().toLocalDateTime()
+        );
+
+        publisher.publishEvent(internal);
+    }
+
+    private void handleGameEnded(final TicTacToeExternalGameEndedMessage body) {
+        log.info("Received TicTacToe GameEndedEvent: {}", body);
+
+        boolean isDraw = "DRAW".equalsIgnoreCase(body.result()) || body.winner() == null;
+
+        String winnerPlayerId = isDraw ? null : body.winnerId();
+
+        GameEndedEvent internal = new GameEndedEvent(
+                body.gameId(),
+                winnerPlayerId,
+                isDraw,
+                null,
+                body.ended_At().toLocalDateTime()
         );
 
         publisher.publishEvent(internal);
