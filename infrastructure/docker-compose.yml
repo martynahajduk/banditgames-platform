@@ -231,7 +231,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://platform_postgres:5432/postgres
       SPRING_DATASOURCE_USERNAME: user
       SPRING_DATASOURCE_PASSWORD: password
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://idp_keycloak:8180/realms/banditgames
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://idp_keycloak:8080/realms/banditgames
       RABBITMQ_HOST: app_rabbitmq
       RABBITMQ_PORT: 5672
       RABBITMQ_USER: user
@@ -259,7 +259,7 @@ services:
   # TICTACTOE FRONTEND
   # =========================
   ttt_frontend:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-frontend:latest  # Or specific ttt frontend repo
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-frontend:latest
     ports:
       - "3001:80"
     depends_on:
