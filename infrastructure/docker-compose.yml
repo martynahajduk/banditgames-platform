@@ -103,6 +103,7 @@ services:
       MYSQL_DATABASE: keycloak
       MYSQL_USER: keycloak
       MYSQL_PASSWORD: password
+      KC_HOSTNAME_STRICT: "false"
     ports:
       - "3307:3306"
     networks:
@@ -169,11 +170,11 @@ services:
   # AI GAME ENGINE
   # =========================
   ttt_game_engine:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/game-engine:a1650956
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/game-engine:latest
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@ttt_postgres:5432/tictactoe
-      RABBITMQ_HOST: host.docker.internal
+      RABBITMQ_HOST: app_rabbitmq
       RABBITMQ_PORT: 5672
       RABBITMQ_USER: user
       RABBITMQ_PASS: password
@@ -189,7 +190,7 @@ services:
   # AI PLAYER
   # =========================
   ttt_ai:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/ai:a1650956
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/ai:latest
     restart: unless-stopped
     depends_on:
       - ttt_game_engine
@@ -202,7 +203,7 @@ services:
   # CHATBOT
   # =========================
   chatbot:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/chatbot:a1650956
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/chatbot:latest
     restart: unless-stopped
     environment:
       POSTGRES_HOST: chatbot_postgres
@@ -231,7 +232,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://platform_postgres:5432/postgres
       SPRING_DATASOURCE_USERNAME: user
       SPRING_DATASOURCE_PASSWORD: password
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://idp_keycloak:8080/realms/banditgames
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/banditgames
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://idp_keycloak:8080/realms/banditgames/protocol/openid-connect/certs
       RABBITMQ_HOST: app_rabbitmq
       RABBITMQ_PORT: 5672
       RABBITMQ_USER: user
@@ -242,6 +244,7 @@ services:
       - idp_keycloak
     networks:
       - backend
+      - kc
   # =========================
   # BANDIT-GAMES FRONTEND (PLATFORM)
   # =========================
@@ -251,6 +254,8 @@ services:
       - "3000:80"
     depends_on:
       - idp_keycloak
+    environment:
+      VITE_KC_URL: http://idp_keycloak:8080
     networks:
       - backend
       - kc
