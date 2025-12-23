@@ -169,7 +169,7 @@ services:
   # AI GAME ENGINE
   # =========================
   ttt_game_engine:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/game-engine:a1650956
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/game-engine:latest
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@ttt_postgres:5432/tictactoe
@@ -189,7 +189,7 @@ services:
   # AI PLAYER
   # =========================
   ttt_ai:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/ai:a1650956
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/ai:latest
     restart: unless-stopped
     depends_on:
       - ttt_game_engine
@@ -202,7 +202,7 @@ services:
   # CHATBOT
   # =========================
   chatbot:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/chatbot:a1650956
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/chatbot:latest
     restart: unless-stopped
     environment:
       POSTGRES_HOST: chatbot_postgres
@@ -234,7 +234,7 @@ services:
   # TICTACTOE FRONTEND
   # =========================
   ttt_frontend:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-frontend:latest  # Or specific ttt frontend repo
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-tic-tac-toe:latest  # Or specific ttt frontend repo
     ports:
       - "3001:80"
     depends_on:
