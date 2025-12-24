@@ -70,6 +70,8 @@ services:
       - "5434:5432"
     volumes:
       - chatbot_pgdata:/var/lib/postgresql/data
+      - ./init-scripts/chatbot:/docker-entrypoint-initdb.d
+
     networks:
       - backend
 
@@ -214,6 +216,7 @@ services:
       EMBEDDING_HOST: host.docker.internal
       EMBEDDING_PORT: "11434"
       EMBEDDING_MODEL: mxbai-embed-large
+      GROQ_API_KEY: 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
     depends_on:
       - chatbot_postgres
     ports:
