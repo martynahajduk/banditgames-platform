@@ -50,3 +50,6 @@ infrastructure/idp_mysql_data/**
 infrastructure/init-scripts/**
 infrastructure/postgresql/**
 infrastructure/rabbitmq/**
+
+!infrastructure/init-scripts/chatbot/
+!infrastructure/init-scripts/chatbot/chatbot_schema.sql

@@ -17,7 +17,7 @@ services:
       - "5445:5432"
     volumes:
       - platform_pgdata:/var/lib/postgresql/data
-      - ./init-scripts/sql:/docker-entrypoint-initdb.d/
+      - ./init-scripts/sql:/docker-entrypoint-initdb.d
     networks:
       - backend
 
@@ -71,6 +71,8 @@ services:
       - "5434:5432"
     volumes:
       - chatbot_pgdata:/var/lib/postgresql/data
+      - ./init-scripts/chatbot:/docker-entrypoint-initdb.d
+
     networks:
       - backend
 
@@ -104,6 +106,7 @@ services:
       MYSQL_DATABASE: keycloak
       MYSQL_USER: keycloak
       MYSQL_PASSWORD: password
+      KC_HOSTNAME_STRICT: "false"
     ports:
       - "3307:3306"
     networks:
@@ -130,6 +133,7 @@ services:
       - "8180:8080"
     networks:
       - kc
+      - backend
 
   # -------------------------
   # Chess Backend
@@ -213,6 +217,7 @@ services:
       EMBEDDING_HOST: host.docker.internal
       EMBEDDING_PORT: "11434"
       EMBEDDING_MODEL: mxbai-embed-large
+      GROQ_API_KEY: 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
     depends_on:
       - chatbot_postgres
     ports:
@@ -221,26 +226,56 @@ services:
       - backend
 
   # =========================
+  # BANDIT-GAMES BACKEND (PLATFORM)
+  # =========================
+  banditgames_backend:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-backend/backend:latest
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://platform_postgres:5432/postgres
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/banditgames
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://idp_keycloak:8080/realms/banditgames/protocol/openid-connect/certs
+      RABBITMQ_HOST: app_rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: user
+      RABBITMQ_PASSWORD: password
+    depends_on:
+      - platform_postgres
+      - app_rabbitmq
+      - idp_keycloak
+    networks:
+      - backend
+      - kc
+  # =========================
   # BANDIT-GAMES FRONTEND (PLATFORM)
   # =========================
   banditgames_frontend:
     image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-frontend:latest
     ports:
       - "3000:80"
+    depends_on:
+      - idp_keycloak
+    environment:
+      VITE_KC_URL: http://idp_keycloak:8080
     networks:
       - backend
+      - kc
 
   # =========================
   # TICTACTOE FRONTEND
   # =========================
   ttt_frontend:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-tic-tac-toe:latest  # Or specific ttt frontend repo
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-frontend:latest  # Or specific ttt frontend repo
     ports:
       - "3001:80"
     depends_on:
       - ttt_game_engine
       - ttt_ai
     networks:
+      - kc
       - backend
   # =========================
   # WIN PROBABILITY API
@@ -269,6 +304,3 @@ volumes:
   rabbitmq_data:
   rabbitmq_logs:
   idp_mysql_data:
-  banditgames_frontend:
-  ttt_frontend:
-

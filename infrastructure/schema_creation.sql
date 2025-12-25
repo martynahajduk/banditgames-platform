@@ -1,4 +1,0 @@
-CREATE SCHEMA IF NOT EXISTS kdg_platform;
-
-
-
