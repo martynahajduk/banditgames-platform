@@ -1,3 +1,4 @@
+
 name: bandit_games
 
 services:
@@ -267,7 +268,7 @@ services:
   # TICTACTOE FRONTEND
   # =========================
   ttt_frontend:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-frontend:latest
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-frontend:latest  # Or specific ttt frontend repo
     ports:
       - "3001:80"
     depends_on:
@@ -276,7 +277,16 @@ services:
     networks:
       - kc
       - backend
-
+  # =========================
+  # WIN PROBABILITY API
+  # =========================
+  winprob_api:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/winprob-api:latest
+    restart: unless-stopped
+    ports:
+      - "8004:8004"
+    networks:
+      - backend
 
 networks:
   backend:
