@@ -242,6 +242,16 @@ services:
       - ttt_ai
     networks:
       - backend
+  # =========================
+  # WIN PROBABILITY API
+  # =========================
+  winprob_api:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/winprob-api:latest
+    restart: unless-stopped
+    ports:
+      - "8004:8004"
+    networks:
+      - backend
 
 networks:
   backend:
