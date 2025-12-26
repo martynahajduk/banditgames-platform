@@ -31,9 +31,7 @@ public class SecurityConfig {
             "http://localhost:3000",
             "http://localhost:3001",
             "http://localhost:5173",
-            "http://localhost:5174",
-            "http://localhost:3000"
-    );
+            "http://localhost:5174");
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -41,7 +39,8 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests((authorize) -> authorize
-                        .requestMatchers(HttpMethod.POST,"/api/games")
+                        .requestMatchers(HttpMethod.POST,"/api/games").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/players")
                         .permitAll()
                         .requestMatchers("/auth/signup").permitAll()
                         .anyRequest().authenticated()

@@ -168,7 +168,16 @@ services:
       - app_chessgame_back
     networks:
       - backend
-
+  # =========================
+  # WIN PROBABILITY API
+  # =========================
+  winprob_api:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/winprob-api:latest
+    restart: unless-stopped
+    ports:
+      - "8004:8004"
+    networks:
+      - backend
   # =========================
   # AI GAME ENGINE
   # =========================
@@ -177,6 +186,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@ttt_postgres:5432/tictactoe
+      WINPROB_URL: http://winprob_api:8004
       RABBITMQ_HOST: app_rabbitmq
       RABBITMQ_PORT: 5672
       RABBITMQ_USER: user
@@ -184,6 +194,7 @@ services:
     depends_on:
       - ttt_postgres
       - app_rabbitmq
+      - winprob_api
     ports:
       - "8001:8001"
     networks:
@@ -277,16 +288,7 @@ services:
     networks:
       - kc
       - backend
-  # =========================
-  # WIN PROBABILITY API
-  # =========================
-  winprob_api:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/winprob-api:latest
-    restart: unless-stopped
-    ports:
-      - "8004:8004"
-    networks:
-      - backend
+
 
 networks:
   backend:
