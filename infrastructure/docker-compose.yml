@@ -279,7 +279,7 @@ services:
   # TICTACTOE FRONTEND
   # =========================
   ttt_frontend:
-    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-frontend:latest  # Or specific ttt frontend repo
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-tic-tac-toe:latest  # Or specific ttt frontend repo
     ports:
       - "3001:80"
     depends_on:
