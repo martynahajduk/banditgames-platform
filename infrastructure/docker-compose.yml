@@ -178,6 +178,18 @@ services:
       - "8004:8004"
     networks:
       - backend
+
+  # =========================
+  # POLICY IMITATOR
+  # =========================
+  policy_imitator:
+    image: registry.gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team13/banditgames-ai/policy_imitator:latest
+    restart: unless-stopped
+    ports:
+      - "8010:8010"
+    networks:
+      - backend
+
   # =========================
   # AI GAME ENGINE
   # =========================
