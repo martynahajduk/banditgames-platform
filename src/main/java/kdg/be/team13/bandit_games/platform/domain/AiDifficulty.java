@@ -5,7 +5,8 @@ public enum AiDifficulty
     EASY,
     MEDIUM,
     HARD,
-    NONE;
+    NONE,
+    ADAPTIVE;
 
     public static AiDifficulty safeParse(String value) {
         if (value == null) return null;
