@@ -33,3 +33,12 @@ VALUES
     ('223e4567-e89b-12d3-a456-426614174001', 'b2222222-2222-2222-2222-222222222222')
     ON CONFLICT DO NOTHING;
 
+
+ALTER TABLE kdg_platform.event_publication
+ALTER COLUMN event_type TYPE TEXT;
+
+ALTER TABLE kdg_platform.event_publication
+ALTER COLUMN listener_id TYPE TEXT;
+
+ALTER TABLE kdg_platform.event_publication
+ALTER COLUMN serialized_event TYPE TEXT;
