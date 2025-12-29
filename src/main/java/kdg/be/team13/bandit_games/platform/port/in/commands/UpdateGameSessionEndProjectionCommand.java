@@ -18,7 +18,6 @@ public record UpdateGameSessionEndProjectionCommand(UUID eventId,
         Assert.notNull(eventId, "eventId must not be null");
         Assert.notNull(gameSessionId, "gameSessionId must not be null");
         Assert.notNull(eventPit, "eventPit must not be null");
-        Assert.notNull(winner, "winner must not be null");
         Assert.notNull(totalMoves, "totalMoves must not be null");
     }
 }
