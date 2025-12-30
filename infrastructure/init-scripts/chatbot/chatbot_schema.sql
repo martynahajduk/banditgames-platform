@@ -19,7 +19,9 @@ CREATE TABLE kdg_chatbot.game_rules (
 CREATE TABLE kdg_chatbot.platform_faqs (
                                            id SERIAL PRIMARY KEY,
                                            question TEXT UNIQUE NOT NULL,
-                                           answer TEXT NOT NULL
+                                           answer TEXT NOT NULL,
+                                           embedding VECTOR(1024) NOT NULL
+
 );
 
 CREATE TABLE kdg_chatbot.documents (
