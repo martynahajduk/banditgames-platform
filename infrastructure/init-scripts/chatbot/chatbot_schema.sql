@@ -24,10 +24,12 @@ CREATE TABLE kdg_chatbot.platform_faqs (
 
 );
 
+
 CREATE TABLE kdg_chatbot.documents (
                                        id SERIAL PRIMARY KEY,
                                        game_code VARCHAR(50) NOT NULL,
                                        content TEXT NOT NULL,
                                        embedding VECTOR(1024) NOT NULL
 );
+
 
