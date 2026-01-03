@@ -6,6 +6,7 @@ import kdg.be.team13.bandit_games.platform.adapter.out.repositories.EarnedAchiev
 import kdg.be.team13.bandit_games.platform.adapter.out.repositories.PlayerJpaRepository;
 import kdg.be.team13.bandit_games.platform.domain.Achievement;
 import kdg.be.team13.bandit_games.platform.domain.Player;
+import kdg.be.team13.bandit_games.platform.exceptions.PlayerNotFoundException;
 import kdg.be.team13.bandit_games.platform.port.out.LoadPlayerPort;
 import kdg.be.team13.bandit_games.platform.port.out.SavePlayerPort;
 import org.springframework.stereotype.Component;
@@ -46,8 +47,18 @@ public class PlayerJpaAdapter implements LoadPlayerPort, SavePlayerPort {
     @Override
     public void save(Player player) {
 
-        PlayerJpaEntity entity = mapper.toEntity(player);
-        repository.save(entity);
+        PlayerJpaEntity existing = repository.findById(player.getId().value())
+                .orElseThrow(
+                        () -> new PlayerNotFoundException("Could not find player with id " + player.getId().value())
+                );
+
+        PlayerJpaEntity mapped = mapper.toEntity(player);
+
+        if (existing != null) {
+            mapped.setEarnedAchievements(existing.getEarnedAchievements());
+        }
+
+        repository.save(mapped);
     }
 
     @Override
